@@ -684,7 +684,7 @@ function shipState(x, amount, qty, lines) {
   return '';
 }
 const shipFee = (x, amount) => x.fee && !(x.freeOver && amount >= x.freeOver) ? x.fee : 0;
-let shipSel = '', cartNote = '', nonce = '';
+let shipSel = '', cartNote = '', nonce = '', preOrders = null;
 function pageCart() {
   const head = '<div class="page-h"><div class="wrap"><h1>購物車</h1><p>確認數量和取貨方式，按「送出叫貨」旭馳就會收到。</p></div></div>';
   if (!me) { $('#app').innerHTML = head + `<div class="wrap empty">合作店家登入後才能叫貨<br><br><a class="btn" href="#/login">會員登入</a></div>`; return; }
@@ -740,7 +740,8 @@ function pageCart() {
     const b = $('#cGo'); b.disabled = true; b.textContent = '送出中…'; $('#cMsg').className = 'msg';
     nonce = nonce || Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
     try {
-      const j = await call('order', { nonce, ship: shipSel, note: cartNote, items: lines.map(x => ({ vid: x.vid, qty: x.qty })) });
+      const j = await call('order', { nonce, withOrders: 1, ship: shipSel, note: cartNote, items: lines.map(x => ({ vid: x.vid, qty: x.qty })) });
+      if (j.orders) preOrders = j.orders;   // 送單時順便帶回叫貨紀錄，下一頁不用再等
       nonce = ''; cartNote = ''; saveCart([]);
       $('#okTxt').innerHTML = `訂單編號 <b>${esc(j.no)}</b><br>共 ${j.count} 件，合計 ${money(j.total)}<br>` + (j.line ? '旭馳已經收到 LINE 通知了。' : '旭馳會在系統裡看到這張單。');
       $('#mdOk').classList.add('on');
@@ -793,7 +794,7 @@ function pageAuth(mode) {
   const msg = t => { $('#aMsg').className = 'msg' + (t ? ' err' : ''); $('#aMsg').textContent = t || ''; };
   if ($('#fLogin')) $('#fLogin').onsubmit = async e => {
     e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true; b.textContent = '登入中…'; msg('');
-    try { await enter(await call('login', { email: $('#lEmail').value, pass: $('#lPass').value })); }
+    try { await enter(await call('login', { email: $('#lEmail').value, pass: $('#lPass').value, withCat: 1 })); }
     catch (err) { msg(err.message); b.disabled = false; b.textContent = '登入'; }
   };
   if ($('#fReg')) $('#fReg').onsubmit = async e => {
@@ -804,12 +805,12 @@ function pageAuth(mode) {
     const b = e.target.querySelector('button');
     try {
       let j;
-      if (isG) { b.disabled = true; b.textContent = '送出中…'; j = await call('google', { credential: gCred, store: f }); }
+      if (isG) { b.disabled = true; b.textContent = '送出中…'; j = await call('google', { credential: gCred, store: f, withCat: 1 }); }
       else {
         if ($('#rPass').value.length < 6) return msg('密碼至少 6 個字');
         if ($('#rPass').value !== $('#rPass2').value) return msg('兩次輸入的密碼不一樣');
         b.disabled = true; b.textContent = '送出中…';
-        j = await call('register', Object.assign({ email: $('#rEmail').value, pass: $('#rPass').value }, f));
+        j = await call('register', Object.assign({ email: $('#rEmail').value, pass: $('#rPass').value, withCat: 1 }, f));
       }
       gCred = ''; await enter(j);
     } catch (err) { msg(/Google 登入失敗/.test(err.message) ? 'Google 登入過期了，請重新按 Google 登入' : err.message); b.disabled = false; b.textContent = '送出註冊'; }
@@ -818,7 +819,9 @@ function pageAuth(mode) {
 }
 async function enter(j) {
   token = j.token; ls.set(KEY, token);
-  loaded = false; await load();
+  // 新版後端登入時順便帶回價格（j.cat），少跑一趟；沒有才另外拿
+  if (j.cat && j.cat.ok) { apply(j.cat); remember(j.cat); }
+  else { loaded = false; await load(); }
   location.hash = '#/';
   toast('登入成功，歡迎 ' + whoName(me));
 }
@@ -840,7 +843,7 @@ async function initGoogle() {
 async function onGoogle(res) {
   const n = $('#gNote'); if (n) n.textContent = '登入中…';
   try {
-    const j = await call('google', { credential: res.credential });
+    const j = await call('google', { credential: res.credential, withCat: 1 });
     if (j.need === 'register') { gCred = res.credential; gInfo = j; if (location.hash === '#/register') pageAuth('reg'); else location.hash = '#/register'; return; }
     await enter(j);
   } catch (e) { if ($('#aMsg')) { $('#aMsg').className = 'msg err'; $('#aMsg').textContent = e.message; } if ($('#gNote')) $('#gNote').textContent = ''; }
@@ -850,6 +853,7 @@ async function onGoogle(res) {
 const ST_CLS = { '送單中': 's0', '處理中': 's1', '已出貨': 's2', '已取消': 's3' };
 async function pageOrders() {
   $('#app').innerHTML = `<div class="page-h"><div class="wrap"><h1>我的叫貨紀錄</h1><p>「送單中」的單可以自己取消；旭馳開始處理後要取消請直接聯絡旭馳。</p></div></div><div class="wrap narrow" id="oList"><div class="spin"></div></div>`;
+  if (preOrders) { const l = preOrders; preOrders = null; drawOrders(l); return; }
   try { drawOrders((await call('history')).orders); }
   catch (e) { if ($('#oList')) $('#oList').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 }
