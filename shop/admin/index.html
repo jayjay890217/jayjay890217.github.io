@@ -610,7 +610,7 @@ function shrink(file) {
 function readVars() {
   return [...$('#eVars').querySelectorAll('tr[data-i]')].map(tr => {
     const g = k => tr.querySelector(`[data-k="${k}"]`);
-    return Object.assign({}, E.vars[+tr.dataset.i] || {}, { id: tr.dataset.id || undefined, name: g('name').value.trim(), list: g('list').value, store: g('store').value, a: g('a').value, b: g('b').value,
+    return Object.assign({}, E.vars[+tr.dataset.i] || {}, { id: tr.dataset.id || undefined, name: g('name').value.trim(), list: g('list').value, store: g('store').value, b: g('b').value,
       stock: g('stock') ? (g('stock').value === '' ? null : g('stock').value) : (E.vars[+tr.dataset.i] || {}).stock, on: g('on').checked,
       kid: g('kid') ? g('kid').value : (E.vars[+tr.dataset.i] || {}).kid });
   });
@@ -621,13 +621,13 @@ function drawVars() {
   const kd = D.kd && D.kd.on, kp = (D.kd && D.kd.parts) || [];
   const kopt = v => '<option value="">（不綁，用右邊庫存）</option>' + kp.map(x => `<option value="${esc(x[0])}" ${x[0] === v.kid ? 'selected' : ''}>${esc(x[1])}（庫存 ${x[2]}）</option>`).join('')
     + (v.kid && !kp.some(x => x[0] === v.kid) ? `<option value="${esc(v.kid)}" selected>${esc(v.kname || v.kid)}（沒勾管庫存）</option>` : '');
-  $('#eVars').innerHTML = `<tr><th style="width:22%">${esc(vn)}選項</th><th>末端售價（店家看到的大字）</th><th>經銷價（標準）</th><th>A級經銷價</th><th>B級經銷價</th>${kd ? '<th style="width:24%">KEY單 零件（庫存看這個）<br><button class="btn g s" type="button" id="eKdAuto">自動配對</button></th>' : ''}<th style="min-width:76px;white-space:nowrap">庫存</th><th>上架</th><th></th></tr>
+  $('#eVars').innerHTML = `<tr><th style="width:22%">${esc(vn)}選項</th><th>末端售價（店家看到的大字）</th><th>經銷價（標準）</th><th>95折經銷價</th>${kd ? '<th style="width:24%">KEY單 零件（庫存看這個）<br><button class="btn g s" type="button" id="eKdAuto">自動配對</button></th>' : ''}<th style="min-width:76px;white-space:nowrap">庫存</th><th>上架</th><th></th></tr>
     <tr class="all"><td class="mut" style="font-size:12px">↓ 一次套用到全部</td>
-      ${['list', 'store', 'a', 'b'].map(k => `<td><input class="n" data-all="${k}" inputmode="numeric" placeholder="—"></td>`).join('')}${kd ? '<td></td>' : ''}<td><input class="n" data-all="stock" inputmode="numeric" placeholder="—"></td>
+      ${['list', 'store', 'b'].map(k => `<td><input class="n" data-all="${k}" inputmode="numeric" placeholder="—"></td>`).join('')}${kd ? '<td></td>' : ''}<td><input class="n" data-all="stock" inputmode="numeric" placeholder="—"></td>
       <td colspan="2"><button class="btn s" type="button" id="eApply">套用</button></td></tr>` +
     E.vars.map((v, i) => `<tr data-i="${i}" data-id="${esc(v.id || '')}">
       <td><input data-k="name" value="${esc(v.name)}" placeholder="${E.vars.length === 1 ? '只有一種可空白' : '例如 110/70/12'}"></td>
-      ${['list', 'store', 'a', 'b'].map(k => `<td><input class="n" data-k="${k}" inputmode="numeric" value="${v[k] || ''}"></td>`).join('')}
+      ${['list', 'store', 'b'].map(k => `<td><input class="n" data-k="${k}" inputmode="numeric" value="${v[k] || ''}"></td>`).join('')}
       ${kd ? `<td><select data-k="kid" style="font-size:12px;max-width:260px">${kopt(v)}</select></td>` : ''}
       <td style="white-space:nowrap">${kd && v.kid ? `<span class="kst${Number(v.kstock) > 0 ? '' : ' z'}" title="KEY單 的庫存，要改請到 KEY單 進貨或盤點">${v.kstock === null || v.kstock === undefined ? '—' : v.kstock}</span>` : `<input class="n" data-k="stock" inputmode="numeric" value="${v.stock === null || v.stock === undefined ? '' : v.stock}" placeholder="不限" style="min-width:64px">`}</td>
       <td><input type="checkbox" data-k="on" ${v.on === false ? '' : 'checked'} style="width:auto"></td>
@@ -757,7 +757,7 @@ function groupOpts(sel) {
 }
 function openStore(s) {
   editing = s || null;
-  const n = !s; s = s || { status: '核准', kind: '店家', tier: 'B級', custom: {} };
+  const n = !s; s = s || { status: '核准', kind: '店家', tier: '95折', custom: {} };
   $('#sdTitle').textContent = n ? '新增店家' : s.name;
   $('#sdInfo').textContent = n ? '新增的店家直接是核准；對方用這個 Email 的 Google 帳號登入，或用下面的密碼登入。' : '註冊：' + (s.created || '—') + '　最後登入：' + (s.last || '—');
   $('#sdEmail').value = s.email || ''; $('#sdEmail').disabled = !n;
@@ -780,7 +780,7 @@ function openStore(s) {
       const rows = $('#sdCustom').querySelectorAll(`tr[data-in="${tr.dataset.g}"]`), open = rows[0] && rows[0].classList.contains('hidden');
       rows.forEach(r => r.classList.toggle('hidden', !open)); tr.querySelector('.ar').textContent = open ? '▾' : '▸';
     });
-    const tierP = () => { const t = $('#sdTier').value; $('#sdCustom').querySelectorAll('.tierp').forEach(td => { let v; D.products.some(p => (v = p.vars.find(x => x.id === td.dataset.id))); td.textContent = money((t === 'A級' ? v.a : t === 'B級' ? v.b : v.store) || v.store || v.list); }); };
+    const tierP = () => { const t = $('#sdTier').value; $('#sdCustom').querySelectorAll('.tierp').forEach(td => { let v; D.products.some(p => (v = p.vars.find(x => x.id === td.dataset.id))); td.textContent = money((t === '95折' ? v.b : v.store) || v.store || v.list); }); };
     tierP(); $('#sdTier').onchange = tierP;
   }
   $('#mSd').textContent = ''; $('#mdStore').classList.add('on');
