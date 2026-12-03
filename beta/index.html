@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,nofollow"><!-- 測試版不給搜尋引擎收錄；正式取代 www 時拿掉這行 -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>旭馳車業官方網站</title>
+<style>
+/* 版面、尺寸、顏色照潮野（chaoye.com.tw）量出來的數字 */
+:root{--o:#cd6921;--red:#bf3b3b;--side:180px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",Helvetica,Arial,sans-serif;background:#fff;color:#000;font-size:14px}
+a{color:inherit;text-decoration:none;cursor:pointer}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.demo{position:fixed;left:0;bottom:0;z-index:99;background:#222;color:#ffcf8a;font-size:12px;padding:4px 10px;border-top-right-radius:6px}
+
+/* 頂部（電腦）：黑底、小 LOGO 置中、選單一排白字 18px */
+header{background:#000;color:#fff;position:sticky;top:0;z-index:40}
+.brand{display:flex;align-items:center;gap:8px;margin-right:6px}
+.brand img{height:40px}
+.brand span{font-size:17px;letter-spacing:.25em;font-weight:700}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 30px;padding:14px 32px}
+nav a,nav .dd{font-size:18px;line-height:28px;white-space:nowrap;position:relative}
+nav .dd::after{content:"";display:inline-block;width:6px;height:6px;border-right:1.5px solid #bbb;border-bottom:1.5px solid #bbb;transform:rotate(45deg);margin-left:9px;vertical-align:5px;transition:transform .2s,border-color .2s}
+nav .dd:hover::after{transform:rotate(-135deg);vertical-align:1px;border-color:var(--o)}
+nav a:hover,nav .dd:hover{color:var(--o)}
+nav .menu{display:none;position:absolute;top:28px;left:-14px;background:#000;padding:8px 0;min-width:170px;z-index:5}
+nav .dd:hover .menu{display:block}
+nav .menu a{display:block;font-size:15px;padding:8px 16px}
+.hsearch{display:flex;align-items:center;background:#fff;border-radius:4px;height:34px;width:220px;margin-left:auto}
+.hsearch input{flex:1;min-width:0;border:0;outline:0;background:none;padding:0 0 0 12px;font:inherit;font-size:14px;color:#000}
+.hsearch button{width:36px;height:34px;display:flex;align-items:center;justify-content:center}
+.hsearch svg{width:18px;height:18px;fill:none;stroke:#555;stroke-width:2.2;stroke-linecap:round}
+.cartn{font-size:12px;background:var(--o);color:#000;border-radius:9px;padding:0 6px;margin-left:4px;vertical-align:3px}
+.cartn:empty{display:none}
+/* 購物車：頁首最右邊（搜尋框後面） */
+.hcart{display:flex;align-items:center;gap:6px;position:relative}
+.hcart svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+nav .hcart .cartn{margin-left:0}
+
+/* 頂部（手機）：一條細黑條 ☰ LOGO 🔍 🛒 */
+.mbar{display:none;height:52px;align-items:center;padding:0 14px;gap:12px}
+.mbar .ham{font-size:22px;width:26px}
+.mbar .lg{display:flex;align-items:center;gap:6px;flex:1;font-size:14px;letter-spacing:.3em}
+.mbar .lg img{height:26px}
+.mbar .ic{font-size:19px;position:relative}
+.mbar .ic .cartn{position:absolute;top:-6px;right:-10px;margin:0}
+.msearch{display:none;padding:0 14px 12px}
+.msearch input{width:100%;padding:9px 12px;border-radius:4px;border:0;font:inherit;font-size:15px}
+.msearch.on{display:block}
+#drawer{display:none;position:fixed;top:52px;left:0;right:0;bottom:0;background:#000;color:#fff;overflow-y:auto;z-index:39;padding:0 18px 40px}
+#drawer.on{display:block}
+#drawer .it{display:flex;justify-content:space-between;align-items:center;height:53px;border-bottom:1px solid #222;font-size:16px;font-weight:700}
+#drawer .it i{font-style:normal;font-weight:300;font-size:20px;color:#aaa}
+#drawer .sub{display:none;padding:4px 0 8px 16px;border-bottom:1px solid #222}
+#drawer .sub.on{display:block}
+#drawer .sub a{display:block;padding:9px 0;color:#ccc;font-size:15px}
+
+/* 首頁：左邊黑色分類欄 180px＋右邊商品 */
+.wrap{display:flex;align-items:flex-start}
+.side{width:var(--side);flex:none;background:#000;color:#fff;align-self:stretch;min-height:calc(100vh - 140px)}
+.side .s{height:54px;display:flex;align-items:center;padding-left:25px;font-size:18px}
+.side .s input{background:none;border:0;outline:0;color:#fff;font:inherit;font-size:15px;width:120px;margin-left:8px}
+.side .cat{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 18px 0 25px;font-size:16px}
+.side .cat em{font-size:0;width:7px;height:7px;border-right:1.5px solid #bbb;border-bottom:1.5px solid #bbb;transform:rotate(45deg);margin-top:-4px;transition:transform .2s}
+.side .cat.open em{transform:rotate(-135deg);margin-top:4px}
+.side .cat.on,.side .cat:hover,.side .sb a.on,.side .sb a:hover{color:var(--o)}
+.side .sb{display:none;padding:0 0 10px 38px}
+.side .sb.open{display:block}
+.side .sb a{display:block;padding:7px 0;font-size:14.5px;color:#bbb}
+.main{flex:1;min-width:0;padding:0 28px 40px 36px}
+.sort{display:flex;justify-content:flex-end;align-items:center;padding:22px 0 30px;gap:14px}
+.sort .ttl{margin-right:auto;font-size:16px;color:#555}
+.sort select{border:0;font:inherit;font-size:16px;background:none;padding-right:6px;cursor:pointer}
+.sort .lay{display:none;font-size:18px;color:#555}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,174px);justify-content:space-between;gap:60px 18px}
+.card{display:block;width:174px}
+.card .im{width:174px;height:174px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff}
+.card .im img{max-width:100%;max-height:100%;object-fit:contain}
+.card .nm{font-size:16px;line-height:25px;height:50px;margin-top:12px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.card .pr{color:var(--red);font-weight:700;font-size:16px;margin-top:28px}
+.card:hover .nm{color:var(--o)}
+.empty{grid-column:1/-1;color:#888;font-size:16px;padding:40px 0}
+.pager{display:flex;justify-content:center;align-items:center;gap:6px;margin:60px 0 50px;font-weight:500}
+.pager a{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:2px}
+.pager a.on{background:var(--o);color:#000}
+.pager a.dis{color:#ccc;pointer-events:none}
+
+/* 首頁下方的大圖輪播 */
+.banner{position:relative;margin:0;overflow:hidden;background:#000}
+.banner .sl{display:none}
+.banner .sl.on{display:block}
+.banner img{width:100%;display:block;max-height:640px;object-fit:cover}
+.banner .ar{position:absolute;top:50%;transform:translateY(-50%);font-size:34px;color:#fff;opacity:.6;padding:10px}
+.banner .ar.l{left:4px}.banner .ar.r{right:4px}
+.bdots{display:flex;justify-content:center;gap:10px;margin:14px 0 40px}
+.bdots i{width:10px;height:10px;border-radius:50%;background:#ccc;cursor:pointer}
+.bdots i.on{background:#888}
+
+/* 新首頁（內容照原本官網順序）：大圖標語 → 最新消息 → 四個入口 → 人氣推薦 → 實拍影片 → 歡迎來店 */
+.hero{position:relative;height:520px;background:#000 url(img/hero.jpg) center 60%/cover;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff}
+.hero::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.hero>div{position:relative;padding:0 20px}
+.hero h1{font-size:46px;font-weight:900;line-height:1.35;letter-spacing:.06em}
+.hero h1 span{display:block}
+.hero h1 .o{color:var(--o)}
+.hero .cta{display:flex;gap:12px;justify-content:center;margin-top:34px}
+.hero .cta a{height:48px;padding:0 34px;border-radius:100px;font-size:16px;font-weight:700;display:flex;align-items:center}
+.hero .cta .go{background:var(--o);color:#000}
+.hero .cta .tel{border:1px solid #fff;color:#fff}
+.sec{max-width:1014px;margin:80px auto 0;padding:0 16px}
+.sec>h2{font-size:24px;font-weight:400;color:#5c5c5c;text-align:center;margin-bottom:40px}
+.news{display:grid;grid-template-columns:repeat(3,1fr);gap:30px 18px}
+.ncard{cursor:pointer}
+.ncard .pic{aspect-ratio:1;background:#f5f5f5;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ncard .pic img{max-width:100%;max-height:100%;object-fit:contain}
+.ncard .pic.no{aspect-ratio:auto;height:6px;background:var(--o)}
+.ncard .d{font-size:13px;color:#888;margin-top:12px}
+.ncard h3{font-size:16px;font-weight:700;line-height:1.55;margin-top:4px}
+.ncard p{font-size:14px;line-height:1.7;color:#555;margin-top:6px;white-space:pre-line;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.ncard.open p{display:block}
+.ncard .mo{font-size:13px;color:var(--o);margin-top:4px}
+.ncard.open .mo{display:none}
+.news .later{display:none}.news.all .later{display:block}
+.nmore{margin-top:36px}
+.vids{display:flex;justify-content:center;gap:24px;flex-wrap:wrap}
+.vids iframe{width:328px;height:580px;border:1px solid #eee;background:#fafafa}
+.store .navi{display:inline-flex;margin-top:22px;height:44px;padding:0 28px;border-radius:100px;background:var(--o);color:#000!important;font-weight:700;font-size:15px;align-items:center}
+.quick{max-width:1014px;margin:50px auto 0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:0 16px}
+.quick a{border:1px solid #e5e5e5;padding:22px 20px;display:block}
+.quick a b{display:block;font-size:18px;font-weight:700}
+.quick a span{display:block;font-size:13px;color:#888;margin-top:6px;line-height:1.5}
+.quick a i{display:block;font-style:normal;color:var(--o);font-size:14px;font-weight:700;margin-top:14px}
+.quick a:hover{border-color:var(--o)}
+.home .rec{margin-top:80px}
+.home .quick{margin-top:80px}
+.more{display:flex;justify-content:center;margin-top:50px}
+.more a{height:48px;padding:0 44px;border-radius:100px;border:1px solid var(--o);color:var(--o);font-size:16px;font-weight:700;display:flex;align-items:center}
+.more a:hover{background:var(--o);color:#000}
+.store{background:#000;color:#fff;margin-top:90px}
+.store>div{max-width:1014px;margin:0 auto;display:flex;gap:40px;padding:50px 16px}
+.store .t{flex:1;font-size:16px;line-height:2.1}
+.store .t h2{font-size:24px;font-weight:700;margin-bottom:14px}
+.store .t a{color:#ffb066}
+.store .t em{font-style:normal;color:#888;font-size:14px;display:inline-block;width:76px}
+.store iframe{flex:1;min-height:280px;border:0}
+
+/* 服務項目的封面：旭馳照片＋白字 */
+.cover{width:100%;height:100%;position:relative;background:#111 center/cover}
+.cover::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.75))}
+.cover div{position:absolute;left:0;right:0;bottom:10%;text-align:center;color:#fff;font-weight:900;letter-spacing:.06em;line-height:1.3}
+.cover small{display:block;font-size:.55em;font-weight:400;letter-spacing:.3em;color:#ffb066;margin-top:4px}
+.wm{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:9px;color:#fff9;letter-spacing:.1em}
+
+/* 商品頁 */
+.pd{max-width:1014px;margin:0 auto;padding:62px 0 0;display:flex;gap:68px}
+.gal{width:516px;flex:none}
+.gal .big{position:relative;width:516px;height:516px;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden}
+.gal .big img{max-width:100%;max-height:100%;object-fit:contain}
+.gal .big .ar{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;background:#fffc;display:flex;align-items:center;justify-content:center;font-size:18px}
+.gal .big .ar.l{left:0}.gal .big .ar.r{right:0}
+.ths{display:flex;gap:8px;margin-top:12px;justify-content:center}
+.ths div{width:72px;height:72px;cursor:pointer;border-bottom:3px solid transparent;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ths div.on{border-color:var(--o)}
+.ths img{max-width:100%;max-height:100%}
+.info{width:416px;flex:none}
+.info h1{font-size:24px;font-weight:700;line-height:1.55;min-height:75px}
+.info .price{color:var(--red);font-size:28px;font-weight:900;margin-top:65px;line-height:44px}
+.info .stock{font-size:14px;font-weight:700;margin-top:24px}
+.info .lb{font-size:14px;font-weight:700;margin-top:24px}
+.info select{width:100%;border:0;border-bottom:1px solid #d9d9d9;font:inherit;font-size:14px;padding:10px 0;margin-top:6px;background:none}
+.btns{display:flex;gap:12px;margin-top:40px}
+.btns button,.btns a{flex:1;height:48px;border-radius:100px;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.btns .add{border:1px solid var(--o);color:var(--o)}
+.btns .buy{background:var(--o);color:#000}
+.info h3{font-size:16px;font-weight:700;margin-top:56px}
+.info .desc{font-size:14px;line-height:1.75;margin-top:18px;white-space:pre-line}
+.rec{margin:110px auto 60px;max-width:1014px;text-align:center}
+.rec h2{font-size:24px;font-weight:400;color:#5c5c5c;margin-bottom:70px}
+.rgrid{display:grid;grid-template-columns:repeat(4,235px);justify-content:center;gap:50px 12px}
+.rgrid .card{width:235px}
+.rgrid .card .im{width:235px;height:235px}
+.rgrid .card .nm{text-align:center;font-size:14px;color:rgba(0,0,0,.65);height:44px;line-height:22px}
+.rgrid .card .pr{color:#000;margin-top:20px}
+.toast{position:fixed;left:50%;top:120px;transform:translateX(-50%);background:#000c;color:#fff;padding:12px 26px;border-radius:4px;font-size:15px;z-index:60;display:none}
+
+/* 購物車 */
+.cartp{max-width:1014px;margin:0 auto;padding:50px 16px 80px}
+.cartp h1{font-size:24px;margin-bottom:28px}
+.crow{display:grid;grid-template-columns:90px 1fr 120px 110px 30px;gap:18px;align-items:center;padding:16px 0;border-bottom:1px solid #eee}
+.crow .im{width:90px;height:90px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.crow .im img{max-width:100%;max-height:100%}
+.crow .nm{font-size:15px;line-height:1.5}
+.crow .nm small{display:block;color:var(--red);font-weight:700;margin-top:4px}
+.qbox{display:flex;border:1px solid #d9d9d9;width:110px}
+.qbox button{width:34px;height:34px;font-size:16px}
+.qbox span{flex:1;display:flex;align-items:center;justify-content:center}
+.crow .sub{font-weight:700;text-align:right;white-space:nowrap}
+.crow .cover div,.ths .cover div{font-size:11px!important}.crow .cover small,.ths .cover small{display:none}
+.crow .del{color:#999;font-size:18px}
+.ctotal{display:flex;justify-content:flex-end;align-items:baseline;gap:16px;margin:26px 0 10px;font-size:16px}
+.ctotal b{color:var(--red);font-size:28px;font-weight:900}
+.cnote{text-align:right;color:#888;font-size:13px;line-height:1.7}
+.cact{display:flex;justify-content:flex-end;gap:12px;margin-top:24px}
+.cact a{height:48px;padding:0 34px;border-radius:100px;font-size:16px;font-weight:700;display:flex;align-items:center}
+.cact .back{border:1px solid var(--o);color:var(--o)}
+.cact .go{background:var(--o);color:#000}
+/* 小購物車（點頁首購物車先跳出來） */
+.hcw{position:relative}
+.mini{display:none;position:absolute;right:-10px;top:40px;width:330px;background:#fff;color:#000;box-shadow:0 6px 24px rgba(0,0,0,.18);border-radius:4px;padding:18px 18px 20px;z-index:70;font-size:13px}
+.mini.on{display:block}
+.mini .mi{display:grid;grid-template-columns:56px 1fr 18px;gap:12px;align-items:start;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid #eee}
+.mini .mi .im{width:56px;height:56px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.mini .mi .im img{max-width:100%;max-height:100%}
+.mini .mi .im .cover div{font-size:9px!important}.mini .mi .im .cover small{display:none}
+.mini .mi b{display:block;font-weight:400;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mini .mi span{display:block;color:#666;margin-top:4px}
+.mini .mi button{color:#999;font-size:14px;line-height:1}
+.mini .ml{max-height:300px;overflow:auto}
+.mini .mt{display:flex;justify-content:space-between;color:#666;margin:4px 0 14px}
+.mini .ms{text-align:center;font-size:15px;margin-bottom:14px}.mini .ms b{margin-left:10px;font-size:17px}
+.mini .mgo{display:flex;align-items:center;justify-content:center;height:42px;border-radius:100px;background:var(--o);color:#000;font-weight:700;font-size:15px}
+.mini .mgo:hover{color:#000;opacity:.9}
+.mini .me{color:#888;text-align:center;padding:14px 0 4px}
+/* 三步驟進度條 */
+.steps{display:flex;justify-content:center;margin:0 auto 40px;max-width:420px}
+.steps div{flex:1;text-align:center;position:relative;font-size:13px;color:#bbb}
+.steps div i{display:flex;width:26px;height:26px;margin:0 auto 6px;border-radius:50%;border:1px solid #ccc;align-items:center;justify-content:center;font-style:normal;font-size:13px;background:#fff;position:relative;z-index:1}
+.steps div+div::before{content:"";position:absolute;top:13px;right:50%;width:100%;height:1px;background:#ccc}
+.steps .on{color:#000}.steps .on i{background:#000;border-color:#000;color:#fff}
+.steps .on+.on::before,.steps div.on+div.on::before{background:#000}
+.chead{display:grid;grid-template-columns:90px 1fr 120px 110px 30px;gap:18px;font-size:13px;color:#666;padding-bottom:10px;border-bottom:1px solid #eee}
+.chead span:nth-child(4){text-align:right}
+/* 取貨方式＋總計 */
+.cbot{display:grid;grid-template-columns:1fr 380px;gap:40px;margin-top:36px;align-items:start}
+.ship h3,.ckf h3{font-size:18px;border-left:4px solid #000;padding-left:12px;margin:0 0 18px;line-height:1.2}
+.ship label{display:flex;gap:10px;align-items:flex-start;margin-bottom:14px;font-size:15px;cursor:pointer}
+.ship label input{margin-top:4px;accent-color:var(--o)}
+.ship label small{display:block;color:#888;font-size:12px;margin-top:2px}
+.sumbox{background:#f5f5f5;padding:22px 24px}
+.sumbox h4{font-size:14px;font-weight:400;margin:0 0 14px}
+.sumbox .r{display:flex;justify-content:space-between;font-size:13px;padding:12px 0;border-top:1px solid #e3e3e3}
+.sumbox .r.big{font-size:17px;font-weight:700}.sumbox .r.big b{font-size:20px;color:var(--red)}
+.sumbox .nt{font-size:12px;color:#888;line-height:1.7;margin-top:10px}
+.cfoot{display:flex;justify-content:space-between;align-items:center;margin-top:40px}
+.cfoot .bk{color:#555;font-size:15px}
+.cfoot .go{height:48px;padding:0 70px;border-radius:100px;background:var(--o);color:#000;font-weight:700;font-size:16px;display:flex;align-items:center}
+/* 填寫資料 */
+.ckout{display:grid;grid-template-columns:1fr 380px;gap:50px;align-items:start}
+.ckf section{margin-bottom:34px}
+.ckf .f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ckf input,.ckf textarea,.ckf select{width:100%;border:0;border-bottom:1px solid #ccc;padding:12px 2px;font:inherit;font-size:15px;outline:0;background:none;margin-bottom:10px;border-radius:0}
+.ckf textarea{border:1px solid #ccc;padding:10px;min-height:84px;resize:vertical}
+.ckf input:focus,.ckf textarea:focus,.ckf select:focus{border-color:var(--o)}
+.ckf .bad{border-color:var(--red)!important}
+.ckf .sv{background:#f5f5f5;padding:14px 16px;font-size:15px;display:flex;justify-content:space-between}
+.ckf .sv a{color:var(--o);font-size:13px}
+.ckf .hint{font-size:12px;color:#888;margin:-4px 0 10px}
+.ckside{background:#f5f5f5;padding:22px 24px;position:sticky;top:90px}
+.ckside h4{font-size:16px;margin:0 0 14px}
+.ckside .it{display:grid;grid-template-columns:56px 1fr auto;gap:12px;font-size:13px;padding:10px 0;border-top:1px solid #e3e3e3;align-items:center}
+.ckside .it .im{width:56px;height:56px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff}
+.ckside .it .im img{max-width:100%;max-height:100%}.ckside .it .im .cover div{font-size:9px!important}.ckside .it .im .cover small{display:none}
+.ckbtn{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.ckbtn button{height:48px;padding:0 60px;border-radius:100px;background:var(--o);color:#000;font-weight:700;font-size:16px}
+.ckbtn a{color:#555}
+/* 完成 */
+.done{text-align:center;padding:20px 0 40px}
+.done .ok{width:64px;height:64px;border-radius:50%;background:var(--o);margin:0 auto 20px;display:flex;align-items:center;justify-content:center}
+.done .ok svg{width:30px;height:30px;fill:none;stroke:#000;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.done h2{font-size:22px;margin:0 0 12px}.done p{color:#666;line-height:1.8;font-size:15px}
+.done .cact{justify-content:center;margin-top:28px}
+
+/* 關於我們（照潮野：大圖＋黑底文字） */
+.about{max-width:760px;margin:0 auto;padding:40px 0 80px}
+.about img{width:100%;display:block}
+.about .txt{background:#000;color:#fff;padding:28px 26px;font-size:16px;line-height:2;white-space:pre-line}
+.about .txt b{color:#ffb066}
+
+.chat{position:fixed;right:24px;bottom:60px;width:56px;height:56px;border-radius:50%;background:#efefef;display:flex;align-items:center;justify-content:center;z-index:50;transition:background .2s}
+.chat svg{width:30px;height:30px;fill:none;stroke:#111;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.chat svg .dot{fill:#111;stroke:none}
+.chat:hover{background:#e2e2e2}
+
+@media(max-width:1440px){nav{gap:10px 20px;padding:14px 22px}nav a,nav .dd{font-size:16px}.hsearch{width:180px}}
+@media(max-width:1100px){.pd{flex-direction:column;padding:24px 16px;gap:24px}.gal,.info{width:100%}.gal .big{width:100%;height:auto;aspect-ratio:1}.info .price{margin-top:20px}.info h1{min-height:0}.btns{margin-top:28px}.info h3{margin-top:36px}
+  .rec{margin-top:60px}.rec h2{margin-bottom:30px}.rgrid{grid-template-columns:repeat(2,1fr);padding:0 12px;gap:30px 12px}.rgrid .card,.rgrid .card .im{width:100%}.rgrid .card .im{height:auto;aspect-ratio:1}}
+/* 頁尾（照潮野） */
+.sfoot{background:#000;color:#fff;padding:0 34px 50px}
+.sfoot .fin{border-top:1px solid #222;display:flex;flex-wrap:wrap;align-items:flex-start;gap:20px 0;padding:44px 13px 0}
+.sfoot .fc{margin-right:70px;font-size:13px;line-height:1.5}
+.sfoot h5{font-size:13px;font-weight:400;color:#999;margin:0 0 16px}
+.sfoot .fc p,.sfoot .fc a{display:block;margin:0 0 14px;color:#fff}
+.sfoot .fc a:hover{color:var(--o)}
+.sfoot .fsoc{margin-left:auto;display:flex;gap:24px;padding-top:6px}
+.sfoot .fsoc a{display:block;width:24px;height:24px}
+.sfoot .fsoc svg{width:24px;height:24px;fill:#fff;display:block;transition:opacity .2s}
+.sfoot .fsoc a:hover svg{opacity:.7}
+@media(max-width:760px){
+  .sfoot{padding:0 16px 70px}.sfoot .fin{padding:32px 4px 0;gap:6px 0}
+  .sfoot .fc{width:50%;margin:0 0 12px}
+  .sfoot .fsoc{margin:10px 0 0;width:100%;justify-content:flex-start}
+}
+@media(max-width:760px){
+  nav{display:none}.mbar{display:flex}
+  .main{padding:0 0 40px}
+  .side{display:none}
+  .sort{padding:16px 14px 14px;justify-content:space-between}.sort .lay{display:block}.sort select{order:-1}.sort .ttl{display:none}
+  .grid{grid-template-columns:repeat(2,1fr);gap:26px 10px;padding:0 14px}.card,.card .im{width:100%}.card .im{height:auto;aspect-ratio:1}
+  .grid.one{grid-template-columns:1fr}
+  .card .nm{font-size:14px;line-height:22px;height:44px}.card .pr{font-size:14px;margin-top:16px}
+  .banner{margin:0 14px}.sort{padding:16px 14px 14px}
+  .crow{grid-template-columns:70px 1fr auto 24px;grid-template-areas:"i n n d" "i q s s";gap:10px 14px}
+  .crow .im{grid-area:i;width:70px;height:70px}.crow .nm{grid-area:n}.crow .qbox{grid-area:q}.crow .sub{grid-area:s}.crow .del{grid-area:d}
+  .cact{flex-direction:column}.cact a{justify-content:center}
+  .chead{display:none}.cbot,.ckout{grid-template-columns:1fr;gap:26px}.ckside{position:static;order:-1}
+  .cfoot{flex-direction:column-reverse;gap:18px}.cfoot .go{width:100%;justify-content:center}
+  .ckbtn{flex-direction:column-reverse;gap:16px}.ckbtn button{width:100%}
+  .ckf .f2{grid-template-columns:1fr;gap:0}
+  .chat{right:14px;bottom:90px}
+  .hero{height:420px}.hero h1{font-size:28px}.hero .cta{flex-direction:column;align-items:center;margin-top:24px}.hero .cta a{width:230px;justify-content:center}
+  .sec{margin-top:50px;padding:0 14px}.sec>h2{margin-bottom:24px}
+  .news .later{display:block}.nmore{display:none!important}
+  .news{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:8px}.ncard{flex:0 0 72%;scroll-snap-align:start}
+  .vids iframe{width:100%;max-width:340px;height:560px}
+  .quick{grid-template-columns:1fr 1fr;margin-top:24px;padding:0 14px;gap:10px}.quick a{padding:16px 14px}.quick a b{font-size:16px}.quick a span{font-size:12px}
+  .home .rec{margin-top:50px}
+  .home .quick{margin-top:36px}
+  .store>div{flex-direction:column;padding:36px 18px;gap:24px}.store iframe{min-height:240px}
+}
+
+</style>
+<link rel="stylesheet" href="frame/frame.css"><!-- 藝術框（另外的檔案） -->
+<link rel="stylesheet" href="motion/motion.css"><!-- 首頁動態效果（另外的檔案） -->
+</head>
+<body>
+<header>
+  <nav>
+    <a class="brand" href="#/"><img src="img/logo.png" alt=""><span>旭馳</span></a>
+    <a href="#/">首頁</a>
+    <a href="#/shop">全部商品</a>
+    <span class="dd">新車資訊<span class="menu"><a href="#/c/新車">SYM 新車</a><a href="#/c/新車">其他品牌</a></span></span>
+    <span class="dd">新車線上分期申辦<span class="menu"><a>分期試算</a><a>線上申辦</a></span></span>
+    <span class="dd">依車型搜尋商品<span class="menu" id="carmenu"></span></span>
+    <span id="navpages" style="display:contents"></span>
+    <form class="hsearch" id="hsearch"><input id="hkw" placeholder="搜尋商品、車型" enterkeyhint="search"><button aria-label="搜尋"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button></form>
+    <div class="hcw"><a class="hcart" id="hcart" href="#/cart" aria-label="購物車"><svg viewBox="0 0 24 24"><path d="M3 4h2.2l2.2 11h10.4l2-8H6.3"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="16.5" cy="19.5" r="1.4"/></svg><span>購物車</span><span class="cartn"></span></a><div class="mini" id="mini"></div></div>
+  </nav>
+  <div class="mbar">
+    <button class="ham" id="ham">☰</button>
+    <a class="lg" href="#/"><img src="img/logo.png" alt="">旭馳</a>
+    <button class="ic" id="msb" aria-label="搜尋"><svg viewBox="0 0 24 24" style="width:21px;height:21px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;display:block"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
+    <a class="ic hcart" href="#/cart" aria-label="購物車"><svg viewBox="0 0 24 24"><path d="M3 4h2.2l2.2 11h10.4l2-8H6.3"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="16.5" cy="19.5" r="1.4"/></svg><span class="cartn"></span></a>
+  </div>
+  <div class="msearch" id="msearch"><input id="mkw" placeholder="搜尋商品、車型" enterkeyhint="search"></div>
+</header>
+<div id="drawer"></div>
+<div id="app"></div>
+<footer class="sfoot" id="sfoot"></footer>
+<div class="toast" id="toast"></div>
+<a class="chat" id="chat" href="https://line.me/R/ti/p/%40f22048272" target="_blank" rel="noopener" title="LINE 詢問"><svg viewBox="0 0 32 32"><path d="M12 8.5V7a3 3 0 0 1 3-3h11a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-1v3l-3.5-3"/><path d="M6 10h12a3 3 0 0 1 3 3v7.5a3 3 0 0 1-3 3h-6.5L7 27.5v-4H6a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3z"/><circle class="dot" cx="7.8" cy="16.8" r="1.25"/><circle class="dot" cx="12" cy="16.8" r="1.25"/><circle class="dot" cx="16.2" cy="16.8" r="1.25"/></svg></a>
+<div class="demo">測試版・還沒正式上線・<a href="admin/" target="_blank" style="text-decoration:underline">打開後台</a></div>
+
+<script src="frame/frame.js"></script>
+<script src="data/seed.js"></script>
+<script src="data/api.js"></script>
+<script>
+// 資料都從後台來（XC.catalog）：商品、左邊分類、首頁輪播、網站設定
+const H='img/hero.jpg';
+const PER=12;
+let P=[],CATS=[],BANNERS=[],SITE={pages:[],cars:[]};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nt=n=>'NT$ '+Number(n||0).toLocaleString();
+const enc=encodeURIComponent;
+
+function apply(j){
+  P=j.products.map(x=>({id:x.id,n:x.name,c:x.cat,s:x.sub,p:Number(x.price)||0,st:x.stock,d:x.desc,hot:x.hot,cars:x.cars||[],
+    img:x.photos&&x.photos.length?x.photos.map(u=>XC.photo(u)):null,cv:[x.cover||'',x.coverEn||'']}));
+  CATS=j.cats||[];BANNERS=j.banners||[];SITE=j.site||SITE;
+  chrome();
+}
+
+// 購物車：存在瀏覽器裡，送出時組成 LINE 訊息
+let cart=JSON.parse(localStorage.getItem('xc_cart')||'[]');
+const saveCart=()=>{localStorage.setItem('xc_cart',JSON.stringify(cart));const n=cart.reduce((a,c)=>a+c.q,0);document.querySelectorAll('.cartn').forEach(e=>e.textContent=n||'');if(typeof miniCart==='function')miniCart()};
+const addCart=(id,q)=>{const c=cart.find(c=>c.id===id);c?c.q+=q:cart.push({id,q});saveCart()};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',1600)};
+
+function pic(x,big){
+  if(x.img) return `<img loading="lazy" src="${esc(x.img[0])}" alt="">`;
+  return `<div class="cover" style="background-image:url(${H})"><div style="font-size:${big?40:17}px">${esc(x.cv[0])}<small>${esc(x.cv[1])}</small></div>${big?`<span class="wm">Photographer's portfolio of the owner of XUCHI MOTO</span>`:''}</div>`;
+}
+const card=x=>`<a class="card" href="#/p/${x.id}"><div class="im">${pic(x)}</div><div class="nm">${esc(x.n)}</div><div class="pr">${nt(x.p)}</div></a>`;
+const hit=(x,q)=>(x.n+' '+x.cars.join(' ')).toUpperCase().includes(q.toUpperCase());
+
+function list(o){
+  o=o||{};
+  let L=P.filter(x=>(!o.c||x.c===o.c)&&(!o.s||x.s===o.s)&&(!o.q||hit(x,o.q)));
+  const so=sessionStorage.s||'new';
+  if(so==='lo')L=[...L].sort((a,b)=>a.p-b.p);if(so==='hi')L=[...L].sort((a,b)=>b.p-a.p);
+  const pages=Math.max(1,Math.ceil(L.length/PER)),pg=Math.min(o.pg||1,pages);
+  const base=o.c?`#/c/${enc(o.c)}${o.s?'/'+enc(o.s):''}`:o.q?`#/q/${enc(o.q)}`:'#/shop';
+  const pl=k=>`${base}${base.endsWith('/')?'':'/'}~${k}`;
+  const ttl=o.q?`搜尋「${o.q}」`:o.s?`${o.c} › ${o.s}`:o.c||'全部商品';
+  $('#app').innerHTML=`<div class="wrap">
+    <aside class="side">
+      ${CATS.map(({name:c,subs})=>`<a class="cat ${o.c===c?'on open':''}">${esc(c)}<em>˅</em></a>
+        <div class="sb ${o.c===c?'open':''}"><a href="#/c/${enc(c)}" class="${o.c===c&&!o.s?'on':''}">全部${esc(c)}</a>${subs.map(s=>`<a href="#/c/${enc(c)}/${enc(s)}" class="${o.s===s?'on':''}">${esc(s)}</a>`).join('')}</div>`).join('')}</aside>
+    <div class="main">
+      <div class="sort"><span class="ttl">${esc(ttl)}</span><select id="so"><option value="new">最新商品</option><option value="lo">價格低到高</option><option value="hi">價格高到低</option></select><button class="lay" id="lay" title="切換排列">▦</button></div>
+      <div class="grid ${localStorage.lay==='one'?'one':''}" id="grid">${L.slice((pg-1)*PER,pg*PER).map(card).join('')||'<p class="empty">此分類目前沒有商品，歡迎 LINE 詢問</p>'}</div>
+      ${pages>1?`<div class="pager"><a class="${pg<2?'dis':''}" href="${pl(pg-1)}">‹</a>${Array.from({length:pages},(_,k)=>`<a class="${k+1===pg?'on':''}" href="${pl(k+1)}">${k+1}</a>`).join('')}<a class="${pg>=pages?'dis':''}" href="${pl(pg+1)}">›</a></div>`:'<div style="height:60px"></div>'}
+    </div></div>`;
+  $('#so').value=so;$('#so').onchange=e=>{sessionStorage.s=e.target.value;list(o)};
+  $('#lay').onclick=()=>{localStorage.lay=localStorage.lay==='one'?'two':'one';$('#grid').classList.toggle('one')};
+  document.querySelectorAll('.side .cat').forEach(a=>a.onclick=()=>{a.classList.toggle('open');a.nextElementSibling.classList.toggle('open')});
+  scrollTo(0,0);
+}
+
+// 首頁輪播（後台「首頁輪播」）
+function bannerHTML(bans){
+  if(!bans.length)return '';
+  return `<div class="banner" id="bn">${bans.map((b,i)=>`<div class="sl ${i?'':'on'}"><a ${b.link?`href="${esc(b.link)}"`:''}><img src="${esc(XC.photo(b.photo,1600))}" alt=""></a></div>`).join('')}
+    ${bans.length>1?'<a class="ar l">‹</a><a class="ar r">›</a>':''}</div>${bans.length>1?`<div class="bdots" id="bd">${bans.map((b,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}`;
+}
+function bannerRun(){
+  const bn=$('#bn');if(!bn||bn.querySelectorAll('.sl').length<2)return;
+  let i=0;const S=bn.querySelectorAll('.sl'),D=document.querySelectorAll('#bd i');
+  const go=k=>{S[i].classList.remove('on');D[i].classList.remove('on');i=(k+S.length)%S.length;S[i].classList.add('on');D[i].classList.add('on')};
+  bn.querySelector('.l').onclick=()=>go(i-1);bn.querySelector('.r').onclick=()=>go(i+1);D.forEach((d,k)=>d.onclick=()=>go(k));
+  window.T=setInterval(()=>go(i+1),5000);
+}
+
+// 首頁：內容照原本官網（大圖標語 → 最新消息 → 入口 → 人氣推薦 → 實拍影片 → 歡迎來店），外框是潮野版
+// 最新消息讀「官網發布」同一份資料：在官網發布發一次，兩個網站都會更新
+const POSTS_API='https://script.google.com/macros/s/AKfycbwdTz4DcFqcX9n-b8AlSZghw6jCG6NgjjH7PYlfXVHTIzUQrxt6yVziCPfnm9GiYbYwJg/exec';
+const VIDEOS=['https://www.instagram.com/reel/DdjrhgoT6dm/','https://www.instagram.com/reel/DeTeJlyx2NT/'];
+const MAPQ='SYM 旭馳車業 新北市新莊區豐年街55-10號';
+let POSTS=null;try{POSTS=JSON.parse(localStorage.getItem('xc_posts')||'null')}catch(e){}
+function newsHTML(){
+  const ps=(POSTS||[]).slice(0,6);if(!ps.length)return '';
+  return `<div class="sec"><h2>旭馳最新消息</h2><div class="news" id="newsl">${ps.map((p,k)=>{const [y,m,d]=String(p.date||'').split('-');
+    const img=/^https?:\/\//.test(p.image||'')?p.image:'';
+    return `<div class="ncard ${k>2?'later':''}"><div class="pic ${img?'':'no'}">${img?`<img src="${esc(img)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('no');this.remove()">`:''}</div>
+      <div class="d">${m?`${+m}/${+d}`:''}</div><h3>${esc(p.title)}</h3><p>${esc(p.body)}</p>${String(p.body||'').length>60?'<div class="mo">看全文 ›</div>':''}</div>`}).join('')}</div>${ps.length>3?'<div class="more nmore"><a id="nmore">看更多消息 ›</a></div>':''}</div>`;
+}
+function loadPosts(){
+  fetch(POSTS_API+'?api=posts').then(r=>r.json()).then(d=>{const ps=d&&d.posts||[];const s=JSON.stringify(ps);
+    if(s!==JSON.stringify(POSTS)){POSTS=ps;try{localStorage.setItem('xc_posts',s)}catch(e){};const n=$('#newsbox');if(n){n.innerHTML=newsHTML();bindNews()}}}).catch(()=>{});
+}
+const bindNews=()=>{document.querySelectorAll('.ncard').forEach(c=>c.onclick=()=>c.classList.toggle('open'));
+  const m=$('#nmore');if(m)m.onclick=()=>{$('#newsl').classList.add('all');m.parentNode.remove()}};
+function home(){
+  const has=id=>SITE.pages.some(p=>p.id===id);
+  const lineMsg=t=>'https://line.me/R/oaMessage/'+enc(SITE.line||'')+'/?'+enc(t);
+  const Q=[
+    ['維修估價','LINE 傳照片先報價，您同意才動工',has('估價')?'#/page/'+enc('估價'):lineMsg('您好，我想詢問維修估價：'),'看流程'],
+    ['道路救援','車子拋錨？傳定位給我們',has('救援')?'#/page/'+enc('救援'):lineMsg('您好，我需要道路救援，定位：'),'看收費'],
+    ['新車分期','新車選購、分期方案試算',lineMsg('您好，我想詢問新車分期：'),'LINE 詢問'],
+    ['LINE 線上詢問','零件、改裝、保養都可以問','https://line.me/R/ti/p/'+enc(SITE.line||''),'加入好友'],
+  ];
+  const hot=[...new Set([...P.filter(p=>p.hot),...P])].slice(0,8);
+  const tel=String(SITE.phone||'').replace(/[^\d+]/g,'');
+  $('#app').innerHTML=`<div class="home">
+    <div class="hero"><div><h1><span>成交只是開始</span><span class="o">服務才是我們在做的事</span></h1></div></div>
+    <div id="newsbox">${newsHTML()}</div>
+    <div class="quick">${Q.map(([t,d,h,go])=>`<a href="${esc(h)}" ${/^https/.test(h)?'target="_blank" rel="noopener"':''}><b>${esc(t)}</b><span>${esc(d)}</span><i>${esc(go)} ›</i></a>`).join('')}</div>
+    ${hot.length?`<div class="rec"><h2>人氣推薦商品</h2><div class="rgrid">${hot.map(card).join('')}</div><div class="more"><a href="#/shop">看全部商品 ›</a></div></div>`:''}
+    ${VIDEOS.length?`<div class="sec"><h2>旭馳實拍影片</h2><div class="vids">${VIDEOS.map(u=>`<iframe src="${esc(u.replace(/\/?(\?.*)?$/,'/'))}embed" loading="lazy" allowfullscreen title="影片"></iframe>`).join('')}</div></div>`:''}
+    <div class="store"><div>
+      <div class="t"><h2>歡迎來店</h2><em>地址</em>${esc(SITE.addr)}<br><em>營業時間</em>${esc(SITE.hours)}<br><em>電話</em><a href="tel:${esc(tel)}">${esc(SITE.phone)}</a><br><em>LINE</em><a href="https://line.me/R/ti/p/${enc(SITE.line||'')}" target="_blank" rel="noopener">${esc(SITE.line)}</a><br>
+        <a class="navi" href="https://www.google.com/maps/search/?api=1&query=${enc(MAPQ)}" target="_blank" rel="noopener">開啟 Google 導航</a></div>
+      <iframe src="https://www.google.com/maps?q=${enc(MAPQ)}&hl=zh-TW&z=17&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="地圖"></iframe>
+    </div></div></div>`;
+  bindNews();loadPosts();
+  scrollTo(0,0);
+}
+
+function detail(id){
+  const x=P.find(p=>p.id===id);if(!x)return home();
+  // 人氣推薦：後台勾「人氣推薦」的優先，再補同分類、其他，共 8 件
+  const rec=[...new Set([...P.filter(p=>p.hot),...P.filter(p=>p.c===x.c),...P])].filter(p=>p.id!==id).slice(0,8);
+  const imgs=x.img||[null];
+  const max=x.st===''||x.st==null?10:Math.min(Number(x.st),10);
+  $('#app').innerHTML=`<div class="pd">
+    <div class="gal"><div class="big" id="big">${pic(x,1)}${imgs.length>1?'<a class="ar l">‹</a><a class="ar r">›</a>':''}</div>
+      <div class="ths">${imgs.map((u,k)=>`<div class="${k?'':'on'}" data-k="${k}">${u?`<img src="${esc(u)}">`:pic(x)}</div>`).join('')}</div></div>
+    <div class="info">
+      <h1>${esc(x.n)}</h1>
+      <div class="price">${nt(x.p)}</div>
+      ${x.st===''||x.st==null?'':`<div class="stock">${Number(x.st)>0?`僅剩下 ${x.st} 件`:'目前缺貨，可 LINE 詢問調貨'}</div>`}
+      <div class="lb">數量</div>
+      <select id="qt">${Array.from({length:Math.max(max,1)},(_,k)=>`<option>${k+1}</option>`).join('')}</select>
+      <div class="btns"><button class="add" id="add">加入購物車</button><button class="buy" id="buy">立即購買</button></div>
+      <h3>商品細節</h3>
+      <div class="desc">${esc(x.d)}</div>
+    </div></div>
+  ${rec.length?`<div class="rec"><h2>人氣推薦商品</h2><div class="rgrid">${rec.map(card).join('')}</div></div>`:''}`;
+  // 多張照片：縮圖、左右箭頭切換
+  if(x.img&&x.img.length>1){let k=0;const show=n=>{k=(n+x.img.length)%x.img.length;$('#big img').src=x.img[k];document.querySelectorAll('.ths div').forEach((d,i)=>d.classList.toggle('on',i===k))};
+    document.querySelectorAll('.ths div').forEach(d=>d.onclick=()=>show(+d.dataset.k));
+    $('#big .l').onclick=()=>show(k-1);$('#big .r').onclick=()=>show(k+1);}
+  $('#add').onclick=()=>{addCart(id,+$('#qt').value);toast('已加入購物車');if(innerWidth>760){miniCart();$('#mini').classList.add('on')}};
+  $('#buy').onclick=()=>{addCart(id,+$('#qt').value);location.hash='#/cart'};
+  scrollTo(0,0);
+}
+
+// ===== 購物流程（照潮野）：小購物車 → 購物車（選取貨方式）→ 填寫資料 → 完成（用 LINE 送給店裡） =====
+// 取貨方式、到店時段都在後台「網站設定」改（舊資料沒有就用預設）
+const shipList=()=>Array.isArray(SITE.ship)&&SITE.ship.length?SITE.ship:[{name:'到店取貨／安裝',desc:'免運費・到店付款，安裝商品可預約施工時間',fee:'免運費',addr:false},{name:'宅配寄送',desc:'運費另計・店家會用 LINE 告知運費與匯款帳號',fee:'另計',addr:true}];
+const slotList=()=>Array.isArray(SITE.slots)?SITE.slots:['上午 11:00–13:00','下午 13:00–17:00','晚上 17:00–21:00'];
+const curShip=()=>shipList().find(x=>x.name===localStorage.getItem('xc_ship'));
+const cartRows=()=>cart.map(c=>({...c,x:P.find(p=>p.id===c.id)})).filter(r=>r.x);
+const cartSum=rows=>rows.reduce((a,r)=>a+r.x.p*r.q,0);
+const steps=n=>`<div class="steps">${['購物車','填寫資料','完成訂購'].map((t,k)=>`<div class="${k<n?'on':''}"><i>${k+1}</i>${t}</div>`).join('')}</div>`;
+function miniCart(){
+  const m=$('#mini');if(!m)return;const rows=cartRows(),sum=cartSum(rows);
+  m.innerHTML=rows.length?`<div class="ml">${rows.map(r=>`<div class="mi"><a class="im" href="#/p/${r.id}">${pic(r.x)}</a><div><b>${esc(r.x.n)}</b><span>${r.q}× ${nt(r.x.p)}</span></div><button data-id="${r.id}" title="刪除">✕</button></div>`).join('')}</div>
+    <div class="mt"><span>商品總計</span><span>${nt(sum)}</span></div><div class="ms">總計<b>${nt(sum)}</b></div><a class="mgo" href="#/cart">查看購物車</a>`
+    :'<div class="me">購物車是空的</div>';
+  m.querySelectorAll('.mi button').forEach(b=>b.onclick=e=>{e.stopPropagation();cart=cart.filter(c=>c.id!==b.dataset.id);saveCart();miniCart();if(location.hash==='#/cart')cartPage()});
+}
+function cartPage(){
+  const rows=cartRows(),sum=cartSum(rows),ship=curShip();
+  $('#app').innerHTML=`<div class="cartp">${steps(1)}
+    ${rows.length?`<div class="chead"><span></span><span>商品</span><span>數量</span><span>小計</span><span></span></div>`+rows.map(r=>`<div class="crow"><a class="im" href="#/p/${r.id}">${pic(r.x)}</a>
+      <div class="nm">${esc(r.x.n)}<small>${nt(r.x.p)}</small></div>
+      <div class="qbox"><button data-d="-1" data-id="${r.id}">−</button><span>${r.q}</span><button data-d="1" data-id="${r.id}">＋</button></div>
+      <div class="sub">${nt(r.x.p*r.q)}</div><button class="del" data-id="${r.id}" title="刪除">✕</button></div>`).join('')+`
+      <div class="cbot"><div class="ship"><h3>選擇取貨方式</h3>
+        ${shipList().map(x=>`<label><input type="radio" name="ship" value="${esc(x.name)}" ${ship&&ship.name===x.name?'checked':''}><span>${esc(x.name)}${x.desc?`<small>${esc(x.desc)}</small>`:''}</span></label>`).join('')}</div>
+        <div class="sumbox"><h4>購物車總計</h4><div class="r"><span>商品總計</span><span>${nt(sum)}</span></div>
+          <div class="r"><span>運費</span><span id="shipfee">${ship?esc(ship.fee||'—'):'未選擇'}</span></div>
+          <div class="r big"><span>小計</span><b>${nt(sum)}</b></div>
+          <div class="nt">價格依車況可能調整，施工前一定先報價</div></div></div>
+      <div class="cfoot"><a class="bk" href="#/shop">‹ 繼續購物</a><a class="go" href="#/checkout" id="tockout">前往結帳</a></div>`
+    :'<p style="color:#888;font-size:16px;padding:40px 0;text-align:center">購物車是空的</p><div class="cact" style="justify-content:center"><a class="go" href="#/shop">去逛逛</a></div>'}</div>`;
+  document.querySelectorAll('.qbox button').forEach(b=>b.onclick=()=>{const c=cart.find(c=>c.id===b.dataset.id);c.q=Math.max(1,c.q+ +b.dataset.d);saveCart();cartPage()});
+  document.querySelectorAll('.del').forEach(b=>b.onclick=()=>{cart=cart.filter(c=>c.id!==b.dataset.id);saveCart();cartPage()});
+  document.querySelectorAll('[name=ship]').forEach(r=>r.onchange=()=>{localStorage.setItem('xc_ship',r.value);$('#shipfee').textContent=(curShip()||{}).fee||'—'});
+  const go=$('#tockout');if(go)go.onclick=e=>{if(!curShip()){e.preventDefault();toast('請先選擇取貨方式')}};
+  scrollTo(0,0);
+}
+function checkout(){
+  const rows=cartRows(),sum=cartSum(rows),ship=curShip();
+  if(!rows.length||!ship){location.hash='#/cart';return}
+  const v=JSON.parse(localStorage.getItem('xc_buyer')||'{}'),f=(k,ph,t='text',x='')=>`<input id="b_${k}" type="${t}" placeholder="${ph}" value="${esc(v[k]||'')}" ${x}>`;
+  $('#app').innerHTML=`<div class="cartp">${steps(2)}<div class="ckout"><div class="ckf">
+    <section><h3>顧客資料</h3><div class="f2">${f('name','姓名 *')}${f('tel','手機 *','tel','inputmode="tel"')}</div>${f('car','車型／車牌（安裝商品請填，方便先確認零件）')}</section>
+    <section><h3>取貨方式</h3><div class="sv"><span>${esc(ship.name)}</span><a href="#/cart">變更</a></div>${ship.desc?`<p class="hint" style="margin-top:8px">${esc(ship.desc)}</p>`:''}
+      ${ship.addr?f('addr','收件地址 *'):`<div class="f2">${f('day','希望到店日期','date')}${slotList().length?`<select id="b_time"><option value="">希望時段（可不填）</option>${slotList().map(t=>`<option ${v.time===t?'selected':''}>${esc(t)}</option>`).join('')}</select>`:''}</div><p class="hint">營業時間：${esc(SITE.hours||'')}</p>`}</section>
+    <section><h3>訂單備註</h3><textarea id="b_note" placeholder="想問的、想特別交代的都可以寫">${esc(v.note||'')}</textarea></section>
+    <div class="ckbtn"><a href="#/cart">‹ 返回購物車</a><button id="send">確認送出</button></div>
+    <p class="hint" style="margin-top:14px;text-align:right">按確認送出會打開 LINE，訂單內容已幫你寫好，在 LINE 按傳送才算完成</p></div>
+    <div class="ckside"><h4>商品明細</h4>${rows.map(r=>`<div class="it"><span class="im">${pic(r.x)}</span><span>${esc(r.x.n)}</span><span>${r.q}× ${nt(r.x.p)}</span></div>`).join('')}
+      <div class="sumbox" style="padding:0;background:none;margin-top:6px"><div class="r"><span>商品總計</span><span>${nt(sum)}</span></div><div class="r"><span>運費</span><span>${esc(ship.fee||'—')}</span></div><div class="r big"><span>付款總金額</span><b>${nt(sum)}</b></div></div></div></div></div>`;
+  const g=k=>{const e=$('#b_'+k);return e?e.value.trim():''};
+  $('#send').onclick=()=>{
+    const need=['name','tel'].concat(ship.addr?['addr']:[]);let bad=null;
+    need.forEach(k=>{const e=$('#b_'+k);const no=!g(k)||(k==='tel'&&g(k).replace(/\D/g,'').length<9);e.classList.toggle('bad',no);if(no&&!bad)bad=e});
+    if(bad){bad.focus();toast('請填寫標示 * 的欄位');return}
+    const b={name:g('name'),tel:g('tel'),car:g('car'),addr:g('addr'),day:g('day'),time:g('time'),note:g('note')};
+    localStorage.setItem('xc_buyer',JSON.stringify({...v,...b}));
+    const L=['您好，我在官網下單：','【商品】',...rows.map(r=>`・${r.x.n} ×${r.q}（${nt(r.x.p*r.q)}）`),`商品合計 ${nt(sum)}`,
+      `【取貨】${ship.name}${ship.fee?`（運費：${ship.fee}）`:''}`,`【姓名】${b.name}`,`【手機】${b.tel}`];
+    if(b.car)L.push(`【車型／車牌】${b.car}`);
+    if(ship.addr)L.push(`【地址】${b.addr}`);else if(b.day||b.time)L.push(`【希望到店】${b.day} ${b.time}`.trim());
+    if(b.note)L.push(`【備註】${b.note}`);
+    const url='https://line.me/R/oaMessage/'+enc(SITE.line||'')+'/?'+enc(L.join('\n'));
+    sessionStorage.setItem('xc_lastorder',url);
+    window.open(url,'_blank');
+    cart=[];saveCart();location.hash='#/done';
+  };
+  scrollTo(0,0);
+}
+function done(){
+  const url=sessionStorage.getItem('xc_lastorder');
+  $('#app').innerHTML=`<div class="cartp">${steps(3)}<div class="done"><div class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2>訂單已帶到 LINE</h2><p>請到 LINE 按下「傳送」，店家收到後會盡快回覆確認。<br>如果 LINE 沒有打開，按下面的按鈕再開一次。</p>
+    <div class="cact">${url?`<a class="go" href="${esc(url)}" target="_blank" rel="noopener">再開一次 LINE</a>`:''}<a class="back" href="#/shop">繼續逛逛</a></div></div></div>`;
+  scrollTo(0,0);
+}
+
+// 說明頁（後台「網站設定 → 說明頁」）；有照片的用「大圖＋黑底文字」版型
+function page(id){
+  const p=SITE.pages.find(x=>x.id===id);if(!p)return home();
+  const info=`\n\n📍 ${esc(SITE.addr)}\n🕒 ${esc(SITE.hours)}\n📞 ${esc(SITE.phone)}`;
+  $('#app').innerHTML=p.photo
+    ?`<div class="about"><img src="${esc(XC.photo(p.photo,1600))}" alt=""><div class="txt"><b>${esc(p.name)}</b>\n${esc(p.body)}${info}</div></div>`
+    :`<div class="pd" style="display:block;max-width:760px"><h1 style="font-size:24px;margin-bottom:24px">${esc(p.name)}</h1><div class="desc" style="white-space:pre-line;font-size:16px;line-height:2">${esc(p.body)}</div></div>`;
+  scrollTo(0,0);
+}
+
+// 頁尾（照潮野：左邊幾欄資訊、右邊社群圖示）；FB 網址還沒填就先不顯示 FB 圖示
+const ICON={
+  fb:'<svg viewBox="0 0 24 24"><path d="M12 0a12 12 0 0 0-1.9 23.85v-8.4H7.08V12h3.04V9.36c0-3 1.79-4.67 4.53-4.67 1.31 0 2.69.24 2.69.24v2.95h-1.52c-1.49 0-1.96.93-1.96 1.88V12h3.33l-.53 3.45h-2.8v8.4A12 12 0 0 0 12 0z"/></svg>',
+  ig:'<svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.58 0 4.85.07 3.25.15 4.77 1.69 4.92 4.92.06 1.27.07 1.65.07 4.85s0 3.58-.07 4.85c-.15 3.23-1.66 4.77-4.92 4.92-1.27.06-1.65.07-4.85.07s-3.58 0-4.85-.07c-3.26-.15-4.77-1.7-4.92-4.92C2.17 15.58 2.16 15.2 2.16 12s0-3.58.07-4.85C2.38 3.92 3.9 2.38 7.15 2.23 8.42 2.17 8.8 2.16 12 2.16zM12 0C8.74 0 8.33 0 7.05.07 2.7.27.27 2.69.07 7.05 0 8.33 0 8.74 0 12s0 3.67.07 4.95c.2 4.36 2.62 6.78 6.98 6.98C8.33 24 8.74 24 12 24s3.67 0 4.95-.07c4.35-.2 6.78-2.62 6.98-6.98.06-1.28.07-1.69.07-4.95s0-3.67-.07-4.95c-.2-4.35-2.62-6.78-6.98-6.98C15.67 0 15.26 0 12 0zm0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88z"/></svg>',
+  line:'<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="5.5"/><path fill="#000" d="M20 11.2C20 7.6 16.4 4.7 12 4.7S4 7.6 4 11.2c0 3.2 2.85 5.9 6.7 6.4.26.06.62.17.7.4.08.2.05.52.03.73l-.11.68c-.04.2-.16.78.68.43.84-.36 4.53-2.67 6.18-4.57 1.14-1.25 1.82-2.52 1.82-4.07z"/><text x="12" y="12.9" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="4.3" fill="#fff">LINE</text></svg>'
+};
+function footer(){
+  const tel=String(SITE.phone||'').replace(/[^\d+]/g,'');
+  const line='https://line.me/R/ti/p/'+enc(SITE.line||'');
+  const col=(h,rows)=>`<div class="fc"><h5>${h}</h5>${rows.join('')}</div>`;
+  // 社群網址在後台「網站設定」改；留空就不顯示（舊資料沒有 ig 欄位時先用 xuchi_moto）
+  const ok=u=>/^https?:\/\//.test(u||'')?u:'';
+  const fb=ok(SITE.fb), ig=SITE.ig==null?'https://www.instagram.com/xuchi_moto/':ok(SITE.ig);
+  const ic=(k,h,t)=>h?`<a href="${esc(h)}" target="_blank" rel="noopener" aria-label="${t}" title="${t}">${ICON[k]}</a>`:'';
+  $('#sfoot').innerHTML=`<div class="fin">
+    ${col('服務時間',String(SITE.hours||'').split(/[・\n]/).filter(Boolean).map(s=>`<p>${esc(s.trim())}</p>`))}
+    ${col('服務電話',[`<a href="tel:${esc(tel)}">${esc(SITE.phone||'')}</a>`])}
+    ${col('LINE 客服',[`<a href="${line}" target="_blank" rel="noopener">LINE ${esc(SITE.line||'')}</a>`])}
+    ${col('店面地址',[`<p>${esc(SITE.addr||'')}</p>`])}
+    <div class="fsoc">${ic('fb',fb,'Facebook')}${ic('ig',ig,'Instagram')}${ic('line',SITE.line?line:'','LINE')}</div>
+  </div>`;
+}
+
+// 頁首選單、手機選單、LINE 泡泡：跟著後台設定畫
+function chrome(){
+  $('#navpages').innerHTML=SITE.pages.map(p=>`<a href="#/page/${enc(p.id)}">${esc(p.name)}</a>`).join('');
+  $('#carmenu').innerHTML=SITE.cars.map(c=>`<a href="#/q/${enc(c)}">${esc(c)}</a>`).join('');
+  $('#chat').href='https://line.me/R/ti/p/'+enc(SITE.line||'');
+  footer();
+  const it=(t,h)=>`<a class="it" href="${h}">${esc(t)}</a>`;
+  const ex=(t,subs)=>`<div class="it" data-x>${esc(t)}<i>＋</i></div><div class="sub">${subs.map(([n,h])=>`<a href="${h}">${esc(n)}</a>`).join('')}</div>`;
+  $('#drawer').innerHTML=it('首頁','#/')+it('全部商品','#/shop')+ex('新車資訊',[['SYM 新車','#/'],['其他品牌','#/']])+ex('新車線上分期申辦',[['分期試算','#/'],['線上申辦','#/']])
+    +ex('依車型搜尋商品',SITE.cars.map(c=>[c,'#/q/'+enc(c)]))+SITE.pages.map(p=>it(p.name,'#/page/'+enc(p.id))).join('')
+    +CATS.map(({name:c,subs:s})=>ex(c,[['全部'+c,'#/c/'+enc(c)],...s.map(x=>[x,`#/c/${enc(c)}/${enc(x)}`])])).join('');
+  document.querySelectorAll('#drawer [data-x]').forEach(d=>d.onclick=()=>{const s=d.nextElementSibling;s.classList.toggle('on');d.querySelector('i').textContent=s.classList.contains('on')?'－':'＋'});
+}
+$('#ham').onclick=()=>{const d=$('#drawer');d.classList.toggle('on');$('#ham').textContent=d.classList.contains('on')?'✕':'☰'};
+$('#hsearch').onsubmit=e=>{e.preventDefault();const v=$('#hkw').value.trim();if(v)location.hash='#/q/'+enc(v)};
+$('#msb').onclick=()=>{$('#msearch').classList.toggle('on');$('#mkw').focus()};
+$('#mkw').onkeydown=e=>{if(e.key==='Enter'&&e.target.value.trim()){location.hash='#/q/'+enc(e.target.value.trim());$('#msearch').classList.remove('on')}};
+
+function route(){
+  $('#drawer').classList.remove('on');$('#ham').textContent='☰';clearInterval(window.T);$('#mini').classList.remove('on');
+  let h=decodeURIComponent(location.hash.slice(1)||'/');
+  let pg=1;const m=h.match(/\/~(\d+)$/);if(m){pg=+m[1];h=h.slice(0,m.index)||'/'}
+  if(h.startsWith('/p/'))return detail(h.slice(3));
+  if(h==='/cart')return cartPage();
+  if(h==='/checkout')return checkout();
+  if(h==='/done')return done();
+  if(h.startsWith('/c/')){const [c,s]=h.slice(3).split('/');return list({c,s,pg})}
+  if(h.startsWith('/q/'))return list({q:h.slice(3),pg});
+  if(h.startsWith('/page/'))return page(h.slice(6));
+  if(h==='/shop')return list({pg});
+  home();
+}
+// 電腦版：點頁首購物車先跳出小購物車；點外面關掉
+$('#hcart').onclick=e=>{if(innerWidth<=760)return;e.preventDefault();miniCart();$('#mini').classList.toggle('on')};
+document.addEventListener('click',e=>{if(!e.target.closest('.hcw')&&!e.target.closest('#add'))$('#mini').classList.remove('on')});
+(async()=>{
+  try{apply(await XC.catalog(j=>{const y=scrollY;apply(j);route();scrollTo(0,y)}))}catch(e){$('#app').innerHTML='<p style="padding:60px;text-align:center;color:#888">商品載入失敗，請重新整理</p>';return}
+  saveCart();addEventListener('hashchange',route);route();
+})();
+// 後台在別的分頁改了（範例模式），回到這頁時重讀
+if(XC.demo)addEventListener('focus',async()=>{apply(await XC.catalog());route()});
+</script>
+<script src="motion/motion.js"></script>
+</body>
+</html>

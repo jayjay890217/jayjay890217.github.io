@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>旭馳官網後台</title>
+<style>
+:root{--o:#cd6921;--red:#bf3b3b;--line:#e8e8e8;--dim:#888}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:#f5f5f5;color:#111;font-size:14px}
+a{color:inherit;text-decoration:none;cursor:pointer}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font:inherit;font-size:14px;border:1px solid #d9d9d9;border-radius:4px;padding:8px 10px;width:100%;background:#fff;outline:0}
+input:focus,select:focus,textarea:focus{border-color:var(--o)}
+textarea{resize:vertical;line-height:1.7}
+.hidden{display:none!important}
+.demo{background:#3a2a00;color:#ffd27a;font-size:13px;padding:6px 16px;text-align:center}
+.demo button{color:#fff;text-decoration:underline;margin-left:8px}
+
+header{background:#000;color:#fff;display:flex;align-items:center;gap:30px;padding:0 24px;height:60px;position:sticky;top:0;z-index:20}
+.lg{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.15em;white-space:nowrap}
+.lg img{height:34px}.lg small{font-weight:400;color:#aaa;letter-spacing:.05em;margin-left:4px}
+#tabs{display:flex;gap:4px;flex:1}
+#tabs button{height:60px;padding:0 16px;font-size:16px;color:#ccc;border-bottom:3px solid transparent}
+#tabs button.on{color:#fff;border-color:var(--o)}
+.hr{display:flex;align-items:center;gap:16px;font-size:13px;color:#ccc;white-space:nowrap}
+.hr a:hover{color:var(--o)}
+
+.page{max-width:1180px;margin:0 auto;padding:24px 20px 80px}
+.bar{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+.bar h2{font-size:20px;margin-right:auto}
+.bar input,.bar select{width:auto;min-width:160px}
+.btn{height:38px;padding:0 20px;border-radius:100px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn.o{background:var(--o);color:#000}
+.btn.l{border:1px solid var(--o);color:var(--o);background:#fff}
+.btn.g{border:1px solid #ccc;background:#fff;color:#555}
+.btn.r{color:var(--red);border:1px solid #e3b3b3;background:#fff}
+.btn:disabled{opacity:.5;pointer-events:none}
+.card{background:#fff;border-radius:6px;border:1px solid var(--line)}
+.mut{color:var(--dim);font-size:13px}
+
+/* 商品清單 */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{text-align:left;font-weight:500;color:var(--dim);font-size:13px;padding:10px 12px;border-bottom:1px solid var(--line);background:#fafafa}
+.tbl td{padding:10px 12px;border-bottom:1px solid #f0f0f0;vertical-align:middle}
+.tbl tr.off td{opacity:.45}
+.tbl tr.drag{background:#fff6ee}
+.tbl tr.over td{border-top:2px solid var(--o)}
+.hd{cursor:grab;color:#bbb;font-size:18px;width:28px;text-align:center}
+.th{width:56px;height:56px;border-radius:4px;overflow:hidden;background:#eee;display:flex;align-items:center;justify-content:center}
+.th img{width:100%;height:100%;object-fit:contain;background:#fff}
+.nm b{font-weight:500;display:block;line-height:1.4;max-width:420px}
+.nm small{color:var(--dim)}
+.pr{color:var(--red);font-weight:700;white-space:nowrap}
+.sw{position:relative;width:40px;height:22px;border-radius:11px;background:#ccc;transition:.2s;display:inline-block;vertical-align:middle}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--o)}.sw.on::after{left:20px}
+.ops{white-space:nowrap;text-align:right}
+.ops button{color:#555;padding:4px 8px}
+.ops button:hover{color:var(--o)}
+.empty{padding:50px;text-align:center;color:var(--dim)}
+
+/* 編輯商品（右側抽屜） */
+#veil{position:fixed;inset:0;background:#0006;z-index:40;display:none}
+#veil.on{display:block}
+#ed{position:fixed;top:0;right:0;bottom:0;width:min(680px,100%);background:#fff;z-index:41;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column}
+#ed.on{transform:none}
+#ed .eh{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid var(--line)}
+#ed .eh h3{font-size:18px}
+#ed .eb{flex:1;overflow-y:auto;padding:20px 22px 30px}
+#ed .ef{display:flex;gap:10px;justify-content:flex-end;padding:14px 22px;border-top:1px solid var(--line)}
+.f{margin-bottom:18px}
+.f>label{display:block;font-weight:700;font-size:13px;margin-bottom:6px}
+.f>label small{font-weight:400;color:var(--dim);margin-left:6px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.phs{display:flex;flex-wrap:wrap;gap:10px}
+.ph{width:104px;height:104px;border-radius:4px;border:1px solid var(--line);position:relative;overflow:hidden;background:#fff}
+.ph img{width:100%;height:100%;object-fit:contain}
+.ph .cv{position:absolute;left:0;top:0;background:var(--o);color:#000;font-size:11px;font-weight:700;padding:1px 6px}
+.ph .po{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:2px;background:#000a;opacity:0;transition:.15s}
+.ph:hover .po{opacity:1}
+.ph .po button{color:#fff;padding:3px 7px;font-size:12px}
+.ph .up{position:absolute;inset:0;background:#fffc;display:flex;align-items:center;justify-content:center;font-size:12px}
+.add{width:104px;height:104px;border:2px dashed #ccc;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--dim);cursor:pointer;font-size:12px;text-align:center}
+.add b{font-size:26px;font-weight:300;line-height:1}
+.add.drag,.add:hover{border-color:var(--o);color:var(--o)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid #d9d9d9;border-radius:4px;padding:6px;min-height:40px;background:#fff}
+.chips span{background:#f2f2f2;border-radius:3px;padding:3px 4px 3px 9px;font-size:13px;display:inline-flex;align-items:center;gap:2px}
+.chips span button{color:#999;padding:0 4px}
+.chips input{border:0;flex:1;min-width:120px;padding:4px}
+.cvprev{display:flex;gap:14px;align-items:flex-start}
+.cvbox{width:120px;height:120px;flex:none;position:relative;background:#111 center/cover;border-radius:4px;overflow:hidden}
+.cvbox::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.75))}
+.cvbox div{position:absolute;left:0;right:0;bottom:12%;text-align:center;color:#fff;font-weight:900;font-size:13px;line-height:1.3}
+.cvbox small{display:block;font-size:8px;font-weight:400;letter-spacing:.2em;color:#ffb066}
+.ck{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:10px;cursor:pointer}
+.ck input{width:auto}
+
+/* 分類、輪播、設定 */
+.cat{padding:14px 16px;display:grid;grid-template-columns:28px 220px 1fr auto;gap:12px;align-items:center;border-bottom:1px solid #f0f0f0}
+.cat .n{color:var(--dim);font-size:12px}
+.mv button{color:#999;padding:2px 6px;font-size:13px}
+.mv button:hover{color:var(--o)}
+.bn{display:grid;grid-template-columns:28px 260px 1fr auto;gap:16px;align-items:center;padding:14px 16px;border-bottom:1px solid #f0f0f0}
+.bn .im{width:260px;height:110px;background:#eee center/cover;border-radius:4px;position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#999}
+.bn .im:hover::after{content:"換照片";position:absolute;inset:0;background:#0007;color:#fff;display:flex;align-items:center;justify-content:center;border-radius:4px}
+.sec{padding:20px;margin-bottom:18px}
+.sec h3{font-size:16px;margin-bottom:14px}
+.pg{border:1px solid var(--line);border-radius:4px;padding:14px;margin-bottom:12px}
+
+/* 共用 */
+.modal{position:fixed;inset:0;background:#0006;z-index:60;display:none;align-items:center;justify-content:center;padding:20px}
+.modal.on{display:flex}
+.modal .box{background:#fff;border-radius:6px;padding:24px;width:100%;max-width:380px}
+.modal h3{font-size:17px;margin-bottom:8px}
+#toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:#000d;color:#fff;padding:11px 24px;border-radius:4px;z-index:70;display:none;font-size:14px}
+.login{max-width:360px;margin:12vh auto;padding:34px 30px}
+.login h1{font-size:20px;text-align:center;margin-bottom:6px}
+.login p{text-align:center;margin-bottom:22px}
+.login input{margin-bottom:12px;height:44px}
+.msg{font-size:13px;color:var(--red);min-height:20px;margin-top:6px;text-align:center}
+
+@media(max-width:820px){
+  header{gap:10px;padding:0 12px;overflow-x:auto}.lg small,.hr span{display:none}
+  #tabs button{padding:0 10px;font-size:15px}
+  .tbl .hide-m{display:none}
+  .cat,.bn{grid-template-columns:1fr}.bn .im{width:100%}
+  .row2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="demo hidden" id="demoBar">範例模式：還沒接上雲端，改的東西只存在這台電腦的瀏覽器。前台（左上「看前台」）會跟著變。<button id="reset">還原成範例資料</button></div>
+
+<div id="vLogin" class="hidden"><div class="card login">
+  <h1>旭馳官網後台</h1><p class="mut">用工作台帳號登入</p>
+  <form id="fLogin"><input id="lUser" placeholder="帳號" autocomplete="username"><input id="lPass" type="password" placeholder="密碼" autocomplete="current-password">
+  <button class="btn o" style="width:100%;height:44px">登入</button><div class="msg" id="mLogin"></div></form>
+</div></div>
+
+<div id="vMain" class="hidden">
+<header>
+  <div class="lg"><img src="../img/logo.png" alt="">旭馳<small>官網後台</small></div>
+  <div id="tabs"><button data-t="prods" class="on">商品</button><button data-t="cats">分類</button><button data-t="bans">首頁輪播</button><button data-t="site">網站設定</button></div>
+  <div class="hr"><a href="../" target="_blank">看前台 ↗</a><span id="me"></span><a id="logout">登出</a></div>
+</header>
+
+<!-- 商品 -->
+<div class="page" id="t-prods">
+  <div class="bar"><h2>商品 <small class="mut" id="pCount"></small></h2>
+    <input id="pQ" placeholder="🔍 搜尋名稱、車型"><select id="pCat"></select>
+    <button class="btn o" id="pNew">＋ 新增商品</button></div>
+  <div class="card"><table class="tbl"><thead><tr><th></th><th></th><th>商品</th><th>價格</th><th class="hide-m">庫存</th><th class="hide-m" title="商品頁下面「人氣推薦商品」優先放">人氣推薦</th><th>上架</th><th></th></tr></thead><tbody id="pList"></tbody></table></div>
+  <p class="mut" style="margin-top:10px">按住 ≡ 拖曳可以排順序（前台「最新商品」照這個順序）。</p>
+</div>
+
+<!-- 分類 -->
+<div class="page hidden" id="t-cats">
+  <div class="bar"><h2>左邊分類</h2><button class="btn l" id="cAdd">＋ 新增分類</button><button class="btn o" id="cSave">儲存</button></div>
+  <div class="card" id="cList"></div>
+  <p class="mut" style="margin-top:10px">子分類打字後按 Enter 加入。刪掉分類不會刪商品，但那些商品會變成「沒分類」，要再去改。</p>
+</div>
+
+<!-- 首頁輪播 -->
+<div class="page hidden" id="t-bans">
+  <div class="bar"><h2>首頁輪播大圖</h2><button class="btn l" id="bAdd">＋ 新增一張</button><button class="btn o" id="bSave">儲存</button></div>
+  <div class="card" id="bList"></div>
+  <p class="mut" style="margin-top:10px">放在首頁商品下面。建議橫的照片（例如 1600×900）。點照片可以換。</p>
+</div>
+
+<!-- 網站設定 -->
+<div class="page hidden" id="t-site">
+  <div class="bar"><h2>網站設定</h2><button class="btn o" id="sSave">儲存</button></div>
+  <div class="card sec"><h3>店家資訊</h3>
+    <div class="row2"><div class="f"><label>LINE 官方帳號 ID<small>購物車送出、右下角泡泡用</small></label><input id="sLine"></div><div class="f"><label>電話</label><input id="sPhone"></div></div>
+    <div class="row2"><div class="f"><label>地址</label><input id="sAddr"></div><div class="f"><label>營業時間</label><input id="sHours"></div></div>
+  </div>
+  <div class="card sec"><h3>社群連結<small class="mut" style="font-weight:400;margin-left:8px">頁尾右邊的圖示；留空就不顯示那個圖示</small></h3>
+    <div class="row2"><div class="f"><label>Facebook 粉專網址</label><input id="sFb" placeholder="https://www.facebook.com/..."></div><div class="f"><label>Instagram 網址</label><input id="sIg" placeholder="https://www.instagram.com/..."></div></div>
+  </div>
+  <div class="card sec"><h3>購物車：取貨方式<small class="mut" style="font-weight:400;margin-left:8px">客人結帳前要選一個</small></h3>
+    <div id="sShip"></div><button class="btn g" id="sShipAdd">＋ 新增取貨方式</button>
+  </div>
+  <div class="card sec"><h3>購物車：希望到店時段</h3>
+    <div class="f"><label>時段<small>客人選「不用填地址」的取貨方式時可以選；打字後按 Enter；全部刪掉就不顯示</small></label><div class="chips" id="sSlots"></div></div>
+  </div>
+  <div class="card sec"><h3>頁首「依車型搜尋商品」下拉</h3>
+    <div class="f"><label>車型<small>客人點了會搜尋名稱或適用車型有這個字的商品；打字後按 Enter</small></label><div class="chips" id="sCars"></div></div>
+  </div>
+  <div class="card sec"><h3>說明頁<small class="mut" style="font-weight:400;margin-left:8px">頁首選單裡的文字頁</small></h3>
+    <div id="sPages"></div><button class="btn g" id="sPgAdd">＋ 新增說明頁</button>
+  </div>
+</div>
+</div>
+
+<!-- 編輯商品 -->
+<div id="veil"></div>
+<aside id="ed">
+  <div class="eh"><h3 id="eT">編輯商品</h3><button id="eX" style="font-size:20px">✕</button></div>
+  <div class="eb">
+    <div class="f"><label>照片<small>第一張是封面・可以一次拖好幾張進來・最多 12 張</small></label><div class="phs" id="ePhs"></div><input type="file" id="eFile" accept="image/*" multiple class="hidden"></div>
+    <div class="f"><label>商品名稱<small>可以把適用車型、關鍵字寫進去，客人比較搜得到</small></label><input id="eName" maxlength="80"></div>
+    <div class="row2"><div class="f"><label>分類</label><select id="eCat"></select></div><div class="f"><label>子分類</label><select id="eSub"></select></div></div>
+    <div class="row2"><div class="f"><label>價格（元）</label><input id="ePrice" type="number" min="0" inputmode="numeric"></div><div class="f"><label>庫存<small>前台顯示「僅剩下 N 件」；空白＝不顯示</small></label><input id="eStock" type="number" min="0" inputmode="numeric"></div></div>
+    <div class="f"><label>適用車型<small>打字後按 Enter；整台都能用寫「通用」</small></label><div class="chips" id="eCars"></div></div>
+    <div class="f"><label>商品細節<small>一行一行寫，✅ 開頭看起來比較整齊</small></label><textarea id="eDesc" rows="9"></textarea></div>
+    <div class="f" id="eCvW"><label>沒照片時的封面字<small>維修、保養這種沒照片的項目，會用店裡照片加這行字當封面</small></label>
+      <div class="cvprev"><div class="cvbox" style="background-image:url(../img/hero.jpg)"><div><span id="cvT"></span><small id="cvE"></small></div></div>
+      <div style="flex:1"><input id="eCover" placeholder="例如：轉向軸承更換" maxlength="12" style="margin-bottom:8px"><input id="eCoverEn" placeholder="英文小字（可不填），例如 STEERING BEARING" maxlength="24"></div></div></div>
+    <label class="ck"><input type="checkbox" id="eHot">放在「人氣推薦商品」</label>
+    <label class="ck"><input type="checkbox" id="eOn">上架（客人看得到）</label>
+  </div>
+  <div class="ef"><button class="btn r" id="eDel" style="margin-right:auto">刪除</button><button class="btn g" id="eCancel">取消</button><button class="btn o" id="eSave">儲存</button></div>
+</aside>
+<input type="file" id="bFile" accept="image/*" class="hidden">
+
+<div class="modal" id="mdAsk"><div class="box"><h3 id="askT"></h3><p class="mut" id="askP" style="white-space:pre-line;margin-bottom:18px"></p>
+  <div style="display:flex;gap:8px"><button class="btn g" id="askNo" style="flex:1">取消</button><button class="btn o" id="askYes" style="flex:1">確定</button></div></div></div>
+<div id="toast"></div>
+
+<script src="../data/seed.js"></script>
+<script src="../data/api.js"></script>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => n === '' || n == null ? '—' : 'NT$ ' + Number(n).toLocaleString();
+const KEY = 'xc_site_admin';
+let token = localStorage.getItem(KEY) || '', D = null, E = null, E0 = '';
+
+const call = async (api, body) => {
+  try { return await XC.call(api, Object.assign({ token }, body || {})); }
+  catch (e) { if (e.code === 'LOGIN') { token = ''; localStorage.removeItem(KEY); view('vLogin'); } throw e; }
+};
+function view(id) { ['vLogin', 'vMain'].forEach(v => $('#' + v).classList.toggle('hidden', v !== id)); }
+function toast(t) { const e = $('#toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 2200); }
+function ask(t, p, yes) {
+  return new Promise(res => {
+    $('#askT').textContent = t; $('#askP').textContent = p || ''; $('#askYes').textContent = yes || '確定';
+    $('#mdAsk').classList.add('on');
+    const done = v => { $('#mdAsk').classList.remove('on'); res(v); };
+    $('#askYes').onclick = () => done(true); $('#askNo').onclick = () => done(false);
+  });
+}
+async function busy(btn, fn) { btn.disabled = true; try { return await fn(); } catch (e) { toast(e.message); } finally { btn.disabled = false; } }
+
+// ---------- 登入（工作台帳號；從工作台按鈕打開會帶 ?ticket= 直接進） ----------
+async function start() {
+  if (XC.demo) { $('#demoBar').classList.remove('hidden'); return load(); }
+  const t = new URLSearchParams(location.search).get('ticket');
+  if (t) {
+    history.replaceState(null, '', location.pathname);
+    try { const j = await XC.call('admin-ticket', { ticket: t }); token = j.token; localStorage.setItem(KEY, token); }
+    catch (e) { view('vLogin'); $('#mLogin').textContent = e.message; return; }
+  }
+  if (!token) return view('vLogin');
+  load();
+}
+async function load() {
+  try { D = await call('admin-data'); } catch (e) { if (e.code !== 'LOGIN') toast(e.message); return; }
+  $('#me').textContent = D.me.name;
+  view('vMain'); drawProds(); drawCats(); drawBans(); drawSite();
+}
+$('#fLogin').onsubmit = async e => {
+  e.preventDefault();
+  await busy(e.target.querySelector('button'), async () => {
+    try { const j = await XC.post(XC.DESK_AUTH, { api: 'login', user: $('#lUser').value, pass: $('#lPass').value }); token = j.token; localStorage.setItem(KEY, token); $('#lPass').value = ''; await load(); }
+    catch (err) { $('#mLogin').textContent = err.message; }
+  });
+};
+$('#logout').onclick = () => { token = ''; localStorage.removeItem(KEY); XC.demo ? toast('範例模式不用登入') : view('vLogin'); };
+$('#reset').onclick = async () => { if (await ask('還原成範例資料？', '在這台電腦改過的商品、分類、輪播、設定都會回到一開始的樣子。', '還原')) { await call('admin-reset'); await load(); toast('已還原'); } };
+
+// ---------- 分頁 ----------
+$$('#tabs button').forEach(b => b.onclick = () => {
+  $$('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+  ['prods', 'cats', 'bans', 'site'].forEach(k => $('#t-' + k).classList.toggle('hidden', k !== b.dataset.t));
+});
+
+// ---------- 商品清單 ----------
+function prodList() {
+  const q = $('#pQ').value.trim().toUpperCase(), c = $('#pCat').value;
+  return D.products.slice().sort((a, b) => a.sort - b.sort)
+    .filter(p => (!c || (c === '__none' ? !D.cats.some(x => x.name === p.cat) : p.cat === c)) && (!q || (p.name + ' ' + (p.cars || []).join(' ')).toUpperCase().includes(q)));
+}
+function thumb(p) {
+  return p.photos && p.photos[0] ? `<img src="${esc(XC.photo(p.photos[0], 200))}" alt="">`
+    : `<div class="cvbox" style="width:56px;height:56px;background-image:url(../img/hero.jpg)"><div style="font-size:8px">${esc(p.cover || '')}</div></div>`;
+}
+function drawProds() {
+  const cur = $('#pCat').value;
+  $('#pCat').innerHTML = '<option value="">全部分類</option>' + D.cats.map(c => `<option>${esc(c.name)}</option>`).join('') + '<option value="__none">（沒分類）</option>';
+  $('#pCat').value = cur;
+  const L = prodList(), canDrag = !$('#pQ').value && !$('#pCat').value;
+  $('#pCount').textContent = `共 ${D.products.length} 件・上架 ${D.products.filter(p => p.on).length} 件`;
+  $('#pList').innerHTML = L.map(p => `<tr data-id="${p.id}" class="${p.on ? '' : 'off'}" ${canDrag ? 'draggable="true"' : ''}>
+    <td class="hd" title="${canDrag ? '拖曳排序' : '清掉搜尋和分類篩選才能拖曳'}">${canDrag ? '≡' : ''}</td>
+    <td><div class="th">${thumb(p)}</div></td>
+    <td class="nm"><b>${esc(p.name)}</b><small>${esc(p.cat || '（沒分類）')}${p.sub ? ' › ' + esc(p.sub) : ''}</small></td>
+    <td class="pr">${money(p.price)}</td>
+    <td class="hide-m">${p.stock === '' || p.stock == null ? '<span class="mut">—</span>' : p.stock}</td>
+    <td class="hide-m"><span class="sw ${p.hot ? 'on' : ''}" data-k="hot"></span></td>
+    <td><span class="sw ${p.on ? 'on' : ''}" data-k="on"></span></td>
+    <td class="ops"><button data-e>編輯</button></td></tr>`).join('') || '<tr><td colspan="8" class="empty">沒有符合的商品</td></tr>';
+  $$('#pList tr[data-id]').forEach(tr => {
+    const id = tr.dataset.id, p = D.products.find(x => x.id === id);
+    tr.querySelector('[data-e]').onclick = () => openEd(p);
+    tr.querySelector('.nm').onclick = () => openEd(p); tr.querySelector('.nm').style.cursor = 'pointer';
+    tr.querySelectorAll('.sw').forEach(sw => sw.onclick = async () => {
+      const k = sw.dataset.k, v = !p[k]; p[k] = v; drawProds();
+      try { D.products = (await call('admin-quick', { id, set: { [k]: v } })).products; toast(k === 'on' ? (v ? '已上架' : '已下架') : (v ? '已放進人氣推薦' : '已從人氣推薦拿掉')); }
+      catch (e) { p[k] = !v; drawProds(); toast(e.message); }
+    });
+    // 拖曳排序
+    tr.ondragstart = e => { tr.classList.add('drag'); e.dataTransfer.setData('text/plain', id); };
+    tr.ondragend = () => tr.classList.remove('drag');
+    tr.ondragover = e => { e.preventDefault(); tr.classList.add('over'); };
+    tr.ondragleave = () => tr.classList.remove('over');
+    tr.ondrop = async e => {
+      e.preventDefault(); tr.classList.remove('over');
+      const from = e.dataTransfer.getData('text/plain'); if (!from || from === id) return;
+      const ids = prodList().map(x => x.id).filter(x => x !== from); ids.splice(ids.indexOf(id), 0, from);
+      ids.forEach((x, i) => D.products.find(p => p.id === x).sort = i + 1); drawProds();
+      try { D.products = (await call('admin-sort', { order: ids })).products; toast('順序已儲存'); } catch (err) { toast(err.message); load(); }
+    };
+  });
+}
+$('#pQ').oninput = drawProds; $('#pCat').onchange = drawProds;
+$('#pNew').onclick = () => openEd(null);
+
+// ---------- 編輯商品 ----------
+function openEd(p) {
+  E = p ? JSON.parse(JSON.stringify(p)) : { id: '', name: '', cat: ($('#pCat').value && $('#pCat').value !== '__none') ? $('#pCat').value : (D.cats[0] || {}).name || '', sub: '', price: '', stock: '', photos: [], cover: '', coverEn: '', desc: '', cars: [], hot: false, on: true };
+  $('#eT').textContent = p ? '編輯商品' : '新增商品';
+  $('#eDel').classList.toggle('hidden', !p);
+  $('#eName').value = E.name; $('#ePrice').value = E.price; $('#eStock').value = E.stock ?? '';
+  $('#eDesc').value = E.desc || ''; $('#eCover').value = E.cover || ''; $('#eCoverEn').value = E.coverEn || '';
+  $('#eHot').checked = !!E.hot; $('#eOn').checked = E.on !== false;
+  $('#eCat').innerHTML = D.cats.map(c => `<option>${esc(c.name)}</option>`).join('') + (E.cat && !D.cats.some(c => c.name === E.cat) ? `<option>${esc(E.cat)}</option>` : '');
+  $('#eCat').value = E.cat; subs();
+  chips($('#eCars'), E.cars, '例如 SYM JET SL');
+  drawPhotos(); cover(); E0 = JSON.stringify(form());
+  $('#veil').classList.add('on'); $('#ed').classList.add('on'); $('#ed .eb').scrollTop = 0;
+  if (!p) setTimeout(() => $('#eName').focus(), 260);
+}
+function subs() {
+  const c = D.cats.find(x => x.name === $('#eCat').value), list = c ? c.subs : [];
+  $('#eSub').innerHTML = '<option value="">（不分）</option>' + list.map(s => `<option>${esc(s)}</option>`).join('');
+  $('#eSub').value = list.includes(E.sub) ? E.sub : '';
+}
+$('#eCat').onchange = subs;
+function cover() {
+  $('#cvT').textContent = $('#eCover').value || '封面字'; $('#cvE').textContent = $('#eCoverEn').value;
+  $('#eCvW').style.opacity = E.photos.length ? .45 : 1;
+}
+$('#eCover').oninput = cover; $('#eCoverEn').oninput = cover;
+async function closeEd(force) {
+  if (!force && E && dirty() && !(await ask('還沒儲存，確定要關掉？', '剛剛改的會不見。', '不存，關掉'))) return;
+  $('#veil').classList.remove('on'); $('#ed').classList.remove('on'); E = null;
+}
+function form() {
+  return Object.assign({}, E, {
+    name: $('#eName').value.trim(), cat: $('#eCat').value, sub: $('#eSub').value,
+    price: $('#ePrice').value === '' ? '' : Math.max(0, Math.round(+$('#ePrice').value)),
+    stock: $('#eStock').value === '' ? '' : Math.max(0, Math.round(+$('#eStock').value)),
+    desc: $('#eDesc').value.trim(), cover: $('#eCover').value.trim(), coverEn: $('#eCoverEn').value.trim(),
+    hot: $('#eHot').checked, on: $('#eOn').checked,
+  });
+}
+function dirty() { return JSON.stringify(form()) !== E0; }
+$('#eX').onclick = () => closeEd(); $('#eCancel').onclick = () => closeEd(); $('#veil').onclick = () => closeEd();
+$('#eSave').onclick = () => busy($('#eSave'), async () => {
+  if (uploading) return toast('照片還在上傳，等一下再按');
+  const f = form();
+  if (!f.name) return toast('商品名稱要填');
+  if (f.price === '') return toast('價格要填');
+  if (!f.photos.length && !f.cover) return toast('沒有照片的話，「沒照片時的封面字」要填');
+  const j = await call('admin-save-product', { p: f });
+  D.products = j.products; drawProds(); closeEd(true); toast('已儲存');
+});
+$('#eDel').onclick = async () => {
+  if (!(await ask('刪除這個商品？', E.name + '\n刪掉就找不回來；只是暫時不賣的話，關掉「上架」就好。', '刪除'))) return;
+  busy($('#eDel'), async () => { D.products = (await call('admin-del-product', { id: E.id })).products; drawProds(); closeEd(true); toast('已刪除'); });
+};
+
+// 照片：縮到最長邊 1600（範例模式 900，因為存在瀏覽器裡）、JPEG 0.85 再上傳
+let uploading = 0;
+function drawPhotos() {
+  const box = $('#ePhs');
+  box.innerHTML = E.photos.map((id, i) => `<div class="ph">${id.startsWith('blob:') ? `<img src="${id}"><div class="up">上傳中…</div>` : `<img src="${esc(XC.photo(id, 300))}" alt="">`}
+    ${i === 0 ? '<span class="cv">封面</span>' : ''}
+    ${id.startsWith('blob:') ? '' : `<div class="po">${i ? `<button data-l="${i}" title="往前">◀</button>` : ''}${i < E.photos.length - 1 ? `<button data-r="${i}" title="往後">▶</button>` : ''}<button data-x="${i}" title="拿掉">✕</button></div>`}</div>`).join('')
+    + (E.photos.length < 12 ? '<div class="add" id="eAdd"><b>＋</b>加照片<br>或拖進來</div>' : '');
+  box.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { const i = +b.dataset.l; [E.photos[i - 1], E.photos[i]] = [E.photos[i], E.photos[i - 1]]; drawPhotos(); });
+  box.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const i = +b.dataset.r; [E.photos[i + 1], E.photos[i]] = [E.photos[i], E.photos[i + 1]]; drawPhotos(); });
+  box.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { E.photos.splice(+b.dataset.x, 1); drawPhotos(); });
+  const add = $('#eAdd');
+  if (add) {
+    add.onclick = () => $('#eFile').click();
+    add.ondragover = e => { e.preventDefault(); add.classList.add('drag'); };
+    add.ondragleave = () => add.classList.remove('drag');
+    add.ondrop = e => { e.preventDefault(); add.classList.remove('drag'); addFiles(e.dataTransfer.files); };
+  }
+  cover();
+}
+$('#ePhs').ondragover = e => e.preventDefault();
+$('#ePhs').ondrop = e => { e.preventDefault(); addFiles(e.dataTransfer.files); };
+$('#eFile').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
+async function addFiles(files) {
+  const list = [...files].filter(f => f.type.startsWith('image/')).slice(0, 12 - E.photos.length);
+  for (const f of list) {
+    const tmp = URL.createObjectURL(f), mine = E;
+    E.photos.push(tmp); drawPhotos(); uploading++;
+    try { const id = await upload(f); const i = mine.photos.indexOf(tmp); if (i >= 0) mine.photos[i] = id; }
+    catch (err) { mine.photos = mine.photos.filter(x => x !== tmp); toast('有一張照片沒傳上去：' + err.message); }
+    uploading--; URL.revokeObjectURL(tmp); if (E === mine) drawPhotos();
+  }
+}
+async function upload(f) { const data = await shrink(f, XC.demo ? 900 : 1600); return (await call('admin-photo', { data, mime: 'image/jpeg' })).id; }
+function shrink(file, m) {
+  return new Promise((ok, bad) => {
+    const img = new Image();
+    img.onload = () => {
+      const r = Math.min(1, m / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      ok(c.toDataURL('image/jpeg', .85)); URL.revokeObjectURL(img.src);
+    };
+    img.onerror = () => bad(new Error('這個檔案不是照片'));
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+// 標籤輸入（車型、子分類）：打字按 Enter 加、✕ 拿掉
+function chips(box, arr, ph) {
+  const draw = () => {
+    box.innerHTML = arr.map((x, i) => `<span>${esc(x)}<button data-i="${i}">✕</button></span>`).join('') + `<input placeholder="${esc(ph || '')}">`;
+    box.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { arr.splice(+b.dataset.i, 1); draw(); box.querySelector('input').focus(); });
+    const inp = box.querySelector('input');
+    inp.onkeydown = e => {
+      if ((e.key === 'Enter' || e.key === ',') && inp.value.trim()) { e.preventDefault(); const v = inp.value.trim(); if (!arr.includes(v)) arr.push(v); draw(); box.querySelector('input').focus(); }
+      else if (e.key === 'Backspace' && !inp.value && arr.length) { arr.pop(); draw(); box.querySelector('input').focus(); }
+    };
+    inp.onblur = () => { const v = inp.value.trim(); if (v && !arr.includes(v)) { arr.push(v); draw(); } };
+  };
+  box.onclick = e => { if (e.target === box) box.querySelector('input').focus(); };
+  draw();
+}
+
+// ---------- 分類 ----------
+let C = [];
+function drawCats(keep) {
+  if (!keep) C = JSON.parse(JSON.stringify(D.cats)).map(c => Object.assign(c, { _o: c.name }));
+  const n = name => D.products.filter(p => p.cat === name).length;
+  $('#cList').innerHTML = C.map((c, i) => `<div class="cat">
+    <div class="mv">${i ? `<button data-u="${i}">▲</button>` : ''}${i < C.length - 1 ? `<button data-d="${i}">▼</button>` : ''}</div>
+    <div><input data-n="${i}" value="${esc(c.name)}" placeholder="分類名稱"><div class="n">${n(c.name)} 件商品</div></div>
+    <div class="chips" data-s="${i}"></div>
+    <button class="btn r" data-x="${i}" style="height:32px;padding:0 12px">刪除</button></div>`).join('') || '<div class="empty">還沒有分類</div>';
+  C.forEach((c, i) => chips($(`[data-s="${i}"]`), c.subs, '子分類，按 Enter'));
+  $$('#cList [data-n]').forEach(x => x.oninput = () => C[+x.dataset.n].name = x.value);
+  $$('#cList [data-u]').forEach(b => b.onclick = () => { const i = +b.dataset.u; [C[i - 1], C[i]] = [C[i], C[i - 1]]; drawCats(1); });
+  $$('#cList [data-d]').forEach(b => b.onclick = () => { const i = +b.dataset.d; [C[i + 1], C[i]] = [C[i], C[i + 1]]; drawCats(1); });
+  $$('#cList [data-x]').forEach(b => b.onclick = async () => {
+    const c = C[+b.dataset.x], k = n(c.name);
+    if (k && !(await ask(`刪除「${c.name}」？`, `這個分類有 ${k} 件商品，刪掉後它們會變成「沒分類」，前台左邊點不到。`, '刪除'))) return;
+    C.splice(+b.dataset.x, 1); drawCats(1);
+  });
+}
+$('#cAdd').onclick = () => { C.push({ name: '', subs: [] }); drawCats(1); $$('#cList [data-n]').pop().focus(); };
+$('#cSave').onclick = () => busy($('#cSave'), async () => {
+  const list = C.map(c => ({ name: c.name.trim(), subs: c.subs })).filter(c => c.name);
+  if (new Set(list.map(c => c.name)).size !== list.length) return toast('分類名稱重複了');
+  // 分類改名時，那個分類的商品跟著改
+  await call('admin-cats', { cats: list, rename: renames() });
+  D = await call('admin-data'); drawCats(); drawProds(); toast('分類已儲存');
+});
+// 分類改名：每個分類記著載入時的舊名（_o）
+function renames() { const r = {}; C.forEach(c => { const nw = c.name.trim(); if (c._o && nw && c._o !== nw) r[c._o] = nw; }); return r; }
+
+// ---------- 首頁輪播 ----------
+let B = [], bPick = -1;
+function linkOpts(v) {
+  const o = [['', '（點了不跳轉）'], ...D.products.filter(p => p.on).map(p => ['#/p/' + p.id, '商品：' + p.name.slice(0, 30)]), ...D.cats.map(c => ['#/c/' + c.name, '分類：' + c.name])];
+  if (v && !o.some(x => x[0] === v)) o.push([v, v]);
+  return o.map(([k, t]) => `<option value="${esc(k)}" ${k === v ? 'selected' : ''}>${esc(t)}</option>`).join('');
+}
+function drawBans(keep) {
+  if (!keep) B = JSON.parse(JSON.stringify(D.banners));
+  $('#bList').innerHTML = B.map((b, i) => `<div class="bn">
+    <div class="mv">${i ? `<button data-u="${i}">▲</button>` : ''}${i < B.length - 1 ? `<button data-d="${i}">▼</button>` : ''}</div>
+    <div class="im" data-p="${i}" style="background-image:url('${esc(XC.photo(b.photo, 900))}')">${b.photo ? '' : '＋ 選照片'}</div>
+    <div><div class="f" style="margin:0 0 10px"><label>點了跳到</label><select data-l="${i}">${linkOpts(b.link)}</select></div>
+      <label class="ck" style="margin:0"><span class="sw ${b.on ? 'on' : ''}" data-o="${i}"></span>${b.on ? '顯示中' : '先不顯示'}</label></div>
+    <button class="btn r" data-x="${i}" style="height:32px;padding:0 12px">刪除</button></div>`).join('') || '<div class="empty">還沒有輪播圖</div>';
+  $$('#bList [data-u]').forEach(b => b.onclick = () => { const i = +b.dataset.u; [B[i - 1], B[i]] = [B[i], B[i - 1]]; drawBans(1); });
+  $$('#bList [data-d]').forEach(b => b.onclick = () => { const i = +b.dataset.d; [B[i + 1], B[i]] = [B[i], B[i + 1]]; drawBans(1); });
+  $$('#bList [data-x]').forEach(b => b.onclick = () => { B.splice(+b.dataset.x, 1); drawBans(1); });
+  $$('#bList [data-o]').forEach(b => b.onclick = () => { const x = B[+b.dataset.o]; x.on = !x.on; drawBans(1); });
+  $$('#bList [data-l]').forEach(s => s.onchange = () => B[+s.dataset.l].link = s.value);
+  $$('#bList [data-p]').forEach(d => d.onclick = () => { bPick = +d.dataset.p; $('#bFile').click(); });
+}
+$('#bFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f || bPick < 0) return;
+  const i = bPick; toast('照片上傳中…');
+  try { B[i].photo = await upload(f); drawBans(1); toast('照片換好了，記得按「儲存」'); } catch (err) { toast(err.message); }
+};
+$('#bAdd').onclick = () => { B.push({ photo: '', link: '', on: true }); drawBans(1); bPick = B.length - 1; $('#bFile').click(); };
+$('#bSave').onclick = () => busy($('#bSave'), async () => {
+  if (B.some(b => !b.photo)) return toast('有一張還沒選照片');
+  D.banners = (await call('admin-banners', { banners: B })).banners; drawBans(); toast('輪播已儲存');
+});
+
+// ---------- 網站設定 ----------
+let S = null;
+function drawSite(keep) {
+  if (!keep) S = JSON.parse(JSON.stringify(D.site));
+  $('#sLine').value = S.line || ''; $('#sPhone').value = S.phone || ''; $('#sAddr').value = S.addr || ''; $('#sHours').value = S.hours || '';
+  chips($('#sCars'), S.cars, '例如 JET');
+  if (!Array.isArray(S.ship) || !S.ship.length) S.ship = [{name:'到店取貨／安裝',desc:'免運費・到店付款，安裝商品可預約施工時間',fee:'免運費',addr:false},{name:'宅配寄送',desc:'運費另計・店家會用 LINE 告知運費與匯款帳號',fee:'另計',addr:true}];
+  if (!Array.isArray(S.slots)) S.slots = ['上午 11:00–13:00','下午 13:00–17:00','晚上 17:00–21:00'];
+  if (S.ig == null) S.ig = 'https://www.instagram.com/xuchi_moto/';
+  $('#sFb').value = S.fb || ''; $('#sIg').value = S.ig || '';
+  chips($('#sSlots'), S.slots, '例如 上午 11:00–13:00');
+  $('#sShip').innerHTML = S.ship.map((x, i) => `<div class="pg"><div class="row2"><div class="f"><label>名稱</label><input data-sn="${i}" value="${esc(x.name)}" placeholder="例如 到店取貨／安裝"></div>
+    <div class="f"><label>運費顯示<small>例如 免運費、另計、$100</small></label><input data-sf="${i}" value="${esc(x.fee || '')}"></div></div>
+    <div class="f"><label>說明<small>顯示在選項下面的小字</small></label><input data-sd="${i}" value="${esc(x.desc || '')}"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><label style="display:flex;gap:8px;align-items:center;font-size:14px;margin:0;white-space:nowrap;cursor:pointer"><input type="checkbox" data-sa="${i}" ${x.addr ? 'checked' : ''} style="width:auto;height:auto;margin:0;flex:none">要客人填收件地址（宅配用）</label>
+    <button class="btn r" data-sx="${i}" style="height:32px;padding:0 12px">刪除</button></div></div>`).join('');
+  $$('[data-sn]').forEach(x => x.oninput = () => S.ship[+x.dataset.sn].name = x.value);
+  $$('[data-sf]').forEach(x => x.oninput = () => S.ship[+x.dataset.sf].fee = x.value);
+  $$('[data-sd]').forEach(x => x.oninput = () => S.ship[+x.dataset.sd].desc = x.value);
+  $$('[data-sa]').forEach(x => x.onchange = () => S.ship[+x.dataset.sa].addr = x.checked);
+  $$('[data-sx]').forEach(b => b.onclick = () => { S.ship.splice(+b.dataset.sx, 1); drawSite(1); });
+  $('#sPages').innerHTML = S.pages.map((p, i) => `<div class="pg"><div class="row2"><div class="f"><label>選單上的名字</label><input data-pn="${i}" value="${esc(p.name)}"></div>
+    <div class="f" style="text-align:right;padding-top:22px"><button class="btn r" data-px="${i}" style="height:32px;padding:0 12px">刪除這頁</button></div></div>
+    <div class="f" style="margin:0"><label>內容</label><textarea data-pb="${i}" rows="5">${esc(p.body)}</textarea></div></div>`).join('');
+  $$('[data-pn]').forEach(x => x.oninput = () => S.pages[+x.dataset.pn].name = x.value);
+  $$('[data-pb]').forEach(x => x.oninput = () => S.pages[+x.dataset.pb].body = x.value);
+  $$('[data-px]').forEach(b => b.onclick = () => { S.pages.splice(+b.dataset.px, 1); drawSite(1); });
+}
+['Line', 'Phone', 'Addr', 'Hours'].forEach(k => $('#s' + k).oninput = e => S[k.toLowerCase()] = e.target.value.trim());
+['Fb', 'Ig'].forEach(k => $('#s' + k).oninput = e => S[k.toLowerCase()] = e.target.value.trim());
+$('#sShipAdd').onclick = () => { S.ship.push({ name: '', desc: '', fee: '', addr: false }); drawSite(1); };
+$('#sPgAdd').onclick = () => { S.pages.push({ id: 'p' + Date.now().toString(36), name: '', body: '' }); drawSite(1); };
+$('#sSave').onclick = () => busy($('#sSave'), async () => {
+  if (S.pages.some(p => !p.name.trim())) return toast('說明頁的名字要填');
+  if (!S.ship.length) return toast('至少要留一個取貨方式');
+  if (S.ship.some(x => !x.name.trim())) return toast('取貨方式的名稱要填');
+  if ([S.fb, S.ig].some(u => u && !/^https?:\/\//.test(u))) return toast('社群網址要用 https:// 開頭');
+  D.site = (await call('admin-site', { site: S })).site; drawSite(); toast('設定已儲存');
+});
+
+addEventListener('keydown', e => { if (e.key === 'Escape' && E) closeEd(); });
+start();
+</script>
+</body>
+</html>

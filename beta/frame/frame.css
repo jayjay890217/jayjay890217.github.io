@@ -1,0 +1,42 @@
+/* 藝術框：首頁左右空白處的裝飾（只在首頁、螢幕寬 1500 以上出現）
+   元素：蜂巢底紋、上色直排大字、賽車格子旗、競速斜線
+   不要了就把 index.html 裡 frame/ 那兩行刪掉 */
+.xframe{position:fixed;inset:0;z-index:-1;pointer-events:none;display:none;--fo:var(--o,#cd6921);--gw:calc(50% - 540px)}
+body:has(.home) .xframe{display:block}
+@media(max-width:1499px){body:has(.home) .xframe{display:none}}
+
+/* 直排大字那層放最上面（比頂部選單還上面），只有字、沒有底色 */
+.xframe.xtop{z-index:45}
+.xframe.xtop .side-l,.xframe.xtop .side-r{border:0}
+
+/* 兩側區塊 */
+.xframe .side-l,.xframe .side-r{position:absolute;top:0;bottom:0;width:var(--gw);overflow:hidden}
+.xframe .side-l{left:0;border-right:1px solid #ececec}
+.xframe .side-r{right:0;border-left:1px solid #ececec}
+
+/* 蜂巢底紋：靠外側較明顯，往內容那邊淡出 */
+.xframe .hex{position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cg fill='none' stroke='%23cd6921' stroke-width='1.2'%3E%3Cpath d='M28 1 54 16v32L28 63 2 48V16z'/%3E%3Cpath d='M28 63v34M0 97V81M56 97V81'/%3E%3C/g%3E%3C/svg%3E") 0 0/56px 97px;opacity:.16}
+.xframe .side-l .hex{-webkit-mask:linear-gradient(90deg,#000 0%,transparent 85%);mask:linear-gradient(90deg,#000 0%,transparent 85%)}
+.xframe .side-r .hex{-webkit-mask:linear-gradient(270deg,#000 0%,transparent 85%);mask:linear-gradient(270deg,#000 0%,transparent 85%)}
+
+/* 直排大字：深橘→亮橘（白底、黑底都看得到）；滾動時字母一個一個放大，像波浪往下推 */
+.xframe .big{position:absolute;top:50%;left:50%;font-family:"Bebas Neue",Impact,"Arial Black",sans-serif;font-weight:900;
+  font-size:min(9vw,150px,11vh);line-height:1;letter-spacing:.1em;white-space:nowrap;
+  opacity:.95}
+/* 每個字母一格：顏色深橘→亮橘（frame.js 依位置上色），大小跟著滾輪的波浪變（--s） */
+.xframe .big span{display:inline-block;scale:var(--s,1);will-change:scale}
+.xframe .side-l .big{transform:translate(-50%,-50%) rotate(-90deg)}
+.xframe .side-r .big{transform:translate(-50%,-50%) rotate(90deg)}
+
+/* 賽車格子旗：靠內容那側的一條直條 */
+.xframe .chk{position:absolute;top:0;bottom:0;width:16px;
+  background:conic-gradient(#111 25%,#fff 0 50%,#111 0 75%,#fff 0) 0 0/16px 16px;opacity:.85}
+.xframe .side-l .chk{right:14px}
+.xframe .side-r .chk{left:14px}
+
+/* 小字標籤 */
+.xframe .tag{position:absolute;top:110px;font-size:11px;letter-spacing:.3em;color:#999;writing-mode:vertical-rl}
+.xframe .tag b{color:var(--fo);font-weight:700}
+.xframe .side-l .tag{left:26px}
+.xframe .side-r .tag{right:26px}
