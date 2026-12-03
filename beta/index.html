@@ -382,8 +382,8 @@ function apply(j){
 }
 
 // 購物車：存在瀏覽器裡，送出時組成 LINE 訊息
-let cart=JSON.parse(localStorage.getItem('xc_cart')||'[]');
-const saveCart=()=>{localStorage.setItem('xc_cart',JSON.stringify(cart));const n=cart.reduce((a,c)=>a+c.q,0);document.querySelectorAll('.cartn').forEach(e=>e.textContent=n||'');if(typeof miniCart==='function')miniCart()};
+let cart=JSON.parse(localStorage.getItem('xc_site_cart')||'[]');
+const saveCart=()=>{localStorage.setItem('xc_site_cart',JSON.stringify(cart));const n=cart.reduce((a,c)=>a+c.q,0);document.querySelectorAll('.cartn').forEach(e=>e.textContent=n||'');if(typeof miniCart==='function')miniCart()};
 const addCart=(id,q)=>{const c=cart.find(c=>c.id===id);c?c.q+=q:cart.push({id,q});saveCart()};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',1600)};
 
@@ -437,7 +437,7 @@ function bannerRun(){
 const POSTS_API='https://script.google.com/macros/s/AKfycbwdTz4DcFqcX9n-b8AlSZghw6jCG6NgjjH7PYlfXVHTIzUQrxt6yVziCPfnm9GiYbYwJg/exec';
 const VIDEOS=['https://www.instagram.com/reel/DdjrhgoT6dm/','https://www.instagram.com/reel/DeTeJlyx2NT/'];
 const MAPQ='SYM 旭馳車業 新北市新莊區豐年街55-10號';
-let POSTS=null;try{POSTS=JSON.parse(localStorage.getItem('xc_posts')||'null')}catch(e){}
+let POSTS=null;try{POSTS=JSON.parse(localStorage.getItem('xc_site_posts')||'null');if(!Array.isArray(POSTS))POSTS=null}catch(e){}
 function newsHTML(){
   const ps=(POSTS||[]).slice(0,6);if(!ps.length)return '';
   return `<div class="sec"><h2>旭馳最新消息</h2><div class="news" id="newsl">${ps.map((p,k)=>{const [y,m,d]=String(p.date||'').split('-');
@@ -447,7 +447,7 @@ function newsHTML(){
 }
 function loadPosts(){
   fetch(POSTS_API+'?api=posts').then(r=>r.json()).then(d=>{const ps=d&&d.posts||[];const s=JSON.stringify(ps);
-    if(s!==JSON.stringify(POSTS)){POSTS=ps;try{localStorage.setItem('xc_posts',s)}catch(e){};const n=$('#newsbox');if(n){n.innerHTML=newsHTML();bindNews()}}}).catch(()=>{});
+    if(s!==JSON.stringify(POSTS)){POSTS=ps;try{localStorage.setItem('xc_site_posts',s)}catch(e){};const n=$('#newsbox');if(n){n.innerHTML=newsHTML();bindNews()}}}).catch(()=>{});
 }
 const bindNews=()=>{document.querySelectorAll('.ncard').forEach(c=>c.onclick=()=>c.classList.toggle('open'));
   const m=$('#nmore');if(m)m.onclick=()=>{$('#newsl').classList.add('all');m.parentNode.remove()}};
@@ -510,7 +510,7 @@ function detail(id){
 // 取貨方式、到店時段都在後台「網站設定」改（舊資料沒有就用預設）
 const shipList=()=>Array.isArray(SITE.ship)&&SITE.ship.length?SITE.ship:[{name:'到店取貨／安裝',desc:'免運費・到店付款，安裝商品可預約施工時間',fee:'免運費',addr:false},{name:'宅配寄送',desc:'運費另計・店家會用 LINE 告知運費與匯款帳號',fee:'另計',addr:true}];
 const slotList=()=>Array.isArray(SITE.slots)?SITE.slots:['上午 11:00–13:00','下午 13:00–17:00','晚上 17:00–21:00'];
-const curShip=()=>shipList().find(x=>x.name===localStorage.getItem('xc_ship'));
+const curShip=()=>shipList().find(x=>x.name===localStorage.getItem('xc_site_ship'));
 const cartRows=()=>cart.map(c=>({...c,x:P.find(p=>p.id===c.id)})).filter(r=>r.x);
 const cartSum=rows=>rows.reduce((a,r)=>a+r.x.p*r.q,0);
 const steps=n=>`<div class="steps">${['購物車','填寫資料','完成訂購'].map((t,k)=>`<div class="${k<n?'on':''}"><i>${k+1}</i>${t}</div>`).join('')}</div>`;
@@ -538,14 +538,14 @@ function cartPage(){
     :'<p style="color:#888;font-size:16px;padding:40px 0;text-align:center">購物車是空的</p><div class="cact" style="justify-content:center"><a class="go" href="#/shop">去逛逛</a></div>'}</div>`;
   document.querySelectorAll('.qbox button').forEach(b=>b.onclick=()=>{const c=cart.find(c=>c.id===b.dataset.id);c.q=Math.max(1,c.q+ +b.dataset.d);saveCart();cartPage()});
   document.querySelectorAll('.del').forEach(b=>b.onclick=()=>{cart=cart.filter(c=>c.id!==b.dataset.id);saveCart();cartPage()});
-  document.querySelectorAll('[name=ship]').forEach(r=>r.onchange=()=>{localStorage.setItem('xc_ship',r.value);$('#shipfee').textContent=(curShip()||{}).fee||'—'});
+  document.querySelectorAll('[name=ship]').forEach(r=>r.onchange=()=>{localStorage.setItem('xc_site_ship',r.value);$('#shipfee').textContent=(curShip()||{}).fee||'—'});
   const go=$('#tockout');if(go)go.onclick=e=>{if(!curShip()){e.preventDefault();toast('請先選擇取貨方式')}};
   scrollTo(0,0);
 }
 function checkout(){
   const rows=cartRows(),sum=cartSum(rows),ship=curShip();
   if(!rows.length||!ship){location.hash='#/cart';return}
-  const v=JSON.parse(localStorage.getItem('xc_buyer')||'{}'),f=(k,ph,t='text',x='')=>`<input id="b_${k}" type="${t}" placeholder="${ph}" value="${esc(v[k]||'')}" ${x}>`;
+  const v=JSON.parse(localStorage.getItem('xc_site_buyer')||'{}'),f=(k,ph,t='text',x='')=>`<input id="b_${k}" type="${t}" placeholder="${ph}" value="${esc(v[k]||'')}" ${x}>`;
   $('#app').innerHTML=`<div class="cartp">${steps(2)}<div class="ckout"><div class="ckf">
     <section><h3>顧客資料</h3><div class="f2">${f('name','姓名 *')}${f('tel','手機 *','tel','inputmode="tel"')}</div>${f('car','車型／車牌（安裝商品請填，方便先確認零件）')}</section>
     <section><h3>取貨方式</h3><div class="sv"><span>${esc(ship.name)}</span><a href="#/cart">變更</a></div>${ship.desc?`<p class="hint" style="margin-top:8px">${esc(ship.desc)}</p>`:''}
@@ -561,21 +561,21 @@ function checkout(){
     need.forEach(k=>{const e=$('#b_'+k);const no=!g(k)||(k==='tel'&&g(k).replace(/\D/g,'').length<9);e.classList.toggle('bad',no);if(no&&!bad)bad=e});
     if(bad){bad.focus();toast('請填寫標示 * 的欄位');return}
     const b={name:g('name'),tel:g('tel'),car:g('car'),addr:g('addr'),day:g('day'),time:g('time'),note:g('note')};
-    localStorage.setItem('xc_buyer',JSON.stringify({...v,...b}));
+    localStorage.setItem('xc_site_buyer',JSON.stringify({...v,...b}));
     const L=['您好，我在官網下單：','【商品】',...rows.map(r=>`・${r.x.n} ×${r.q}（${nt(r.x.p*r.q)}）`),`商品合計 ${nt(sum)}`,
       `【取貨】${ship.name}${ship.fee?`（運費：${ship.fee}）`:''}`,`【姓名】${b.name}`,`【手機】${b.tel}`];
     if(b.car)L.push(`【車型／車牌】${b.car}`);
     if(ship.addr)L.push(`【地址】${b.addr}`);else if(b.day||b.time)L.push(`【希望到店】${b.day} ${b.time}`.trim());
     if(b.note)L.push(`【備註】${b.note}`);
     const url='https://line.me/R/oaMessage/'+enc(SITE.line||'')+'/?'+enc(L.join('\n'));
-    sessionStorage.setItem('xc_lastorder',url);
+    sessionStorage.setItem('xc_site_lastorder',url);
     window.open(url,'_blank');
     cart=[];saveCart();location.hash='#/done';
   };
   scrollTo(0,0);
 }
 function done(){
-  const url=sessionStorage.getItem('xc_lastorder');
+  const url=sessionStorage.getItem('xc_site_lastorder');
   $('#app').innerHTML=`<div class="cartp">${steps(3)}<div class="done"><div class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <h2>訂單已帶到 LINE</h2><p>請到 LINE 按下「傳送」，店家收到後會盡快回覆確認。<br>如果 LINE 沒有打開，按下面的按鈕再開一次。</p>
     <div class="cact">${url?`<a class="go" href="${esc(url)}" target="_blank" rel="noopener">再開一次 LINE</a>`:''}<a class="back" href="#/shop">繼續逛逛</a></div></div></div>`;
