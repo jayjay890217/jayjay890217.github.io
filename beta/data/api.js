@@ -66,14 +66,24 @@ window.XC = (() => {
   }
 
   // 前台讀資料：正式模式先拿上次存的（秒開），背景再問最新的
+  // 第一次來的客人沒有「上次存的」：先拿網站上的 catalog.json（後台存檔時自動更新，約 0.3 秒），拿不到才等雲端
   const CACHE = 'xc_site_cat';
   async function catalog(onUpdate) {
     if (demo) return call('catalog');
-    let first = null;
-    try { first = JSON.parse(localStorage.getItem(CACHE) || ''); } catch (e) {}
-    const fresh = call('catalog').then(j => { const s = JSON.stringify(j); if (s !== localStorage.getItem(CACHE)) { localStorage.setItem(CACHE, s); if (first && onUpdate) onUpdate(j); } return j; });
+    let first = null, seen = '';
+    try { first = JSON.parse(localStorage.getItem(CACHE) || ''); seen = first ? localStorage.getItem(CACHE) : ''; } catch (e) {}
+    const fresh = call('catalog').then(j => {
+      const s = JSON.stringify(j);
+      if (s !== localStorage.getItem(CACHE)) localStorage.setItem(CACHE, s);
+      if (seen && s !== seen && onUpdate) onUpdate(j);      // 畫面上是舊的才重畫
+      return j;
+    });
     fresh.catch(() => {});
-    return first || fresh;
+    if (first) return first;
+    const stat = fetch(ROOT + 'catalog.json', { cache: 'no-cache' })
+      .then(r => r.ok ? r.json() : Promise.reject(new Error('no static')))
+      .then(j => { if (!j || !j.products) throw new Error('bad static'); seen = JSON.stringify(j); return j; });
+    return Promise.any([stat, fresh]).catch(() => fresh);
   }
 
   return { demo, photo, call, post, catalog, DESK_AUTH };

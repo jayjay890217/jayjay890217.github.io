@@ -228,9 +228,13 @@ const money = n => n === '' || n == null ? '—' : 'NT$ ' + Number(n).toLocaleSt
 const KEY = 'xc_site_admin';
 let token = localStorage.getItem(KEY) || '', D = null, E = null, E0 = '';
 
+// 後台記住上次的資料（xc_site_admin_cache）：打開先秀上次的，背景抓最新；最新的還沒到之前不能存檔
+const CK = 'xc_site_admin_cache';
+let stale = false;
 const call = async (api, body) => {
+  if (stale && api !== 'admin-data' && api !== 'admin-ticket') throw new Error('資料更新中，請等幾秒再存');
   try { return await XC.call(api, Object.assign({ token }, body || {})); }
-  catch (e) { if (e.code === 'LOGIN') { token = ''; localStorage.removeItem(KEY); view('vLogin'); } throw e; }
+  catch (e) { if (e.code === 'LOGIN') { token = ''; stale = false; localStorage.removeItem(KEY); localStorage.removeItem(CK); view('vLogin'); } throw e; }
 };
 function view(id) { ['vLogin', 'vMain'].forEach(v => $('#' + v).classList.toggle('hidden', v !== id)); }
 function toast(t) { const e = $('#toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 2200); }
@@ -256,10 +260,19 @@ async function start() {
   if (!token) return view('vLogin');
   load();
 }
-async function load() {
-  try { D = await call('admin-data'); } catch (e) { if (e.code !== 'LOGIN') toast(e.message); return; }
-  $('#me').textContent = D.me.name;
+function show() {
+  $('#me').textContent = D.me.name + (stale ? '（更新中…）' : '');
   view('vMain'); drawProds(); drawCats(); drawBans(); drawSite();
+}
+async function load() {
+  let c = null;
+  if (!XC.demo) try { c = JSON.parse(localStorage.getItem(CK) || ''); } catch (e) {}
+  if (c && c.me && c.products) { D = c; stale = true; show(); }
+  try { D = await call('admin-data'); }
+  catch (e) { if (e.code !== 'LOGIN') { toast(e.message); if (stale) $('#me').textContent = D.me.name + '（沒連上，重新整理再試）'; } return; }
+  stale = false;
+  if (!XC.demo) try { localStorage.setItem(CK, JSON.stringify(D)); } catch (e) {}
+  show();
 }
 $('#fLogin').onsubmit = async e => {
   e.preventDefault();
@@ -268,7 +281,7 @@ $('#fLogin').onsubmit = async e => {
     catch (err) { $('#mLogin').textContent = err.message; }
   });
 };
-$('#logout').onclick = () => { token = ''; localStorage.removeItem(KEY); XC.demo ? toast('範例模式不用登入') : view('vLogin'); };
+$('#logout').onclick = () => { token = ''; localStorage.removeItem(KEY); localStorage.removeItem(CK); XC.demo ? toast('範例模式不用登入') : view('vLogin'); };
 $('#reset').onclick = async () => { if (await ask('還原成範例資料？', '在這台電腦改過的商品、分類、輪播、設定都會回到一開始的樣子。', '還原')) { await call('admin-reset'); await load(); toast('已還原'); } };
 
 // ---------- 分頁 ----------
