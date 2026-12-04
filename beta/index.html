@@ -195,6 +195,8 @@ nav .hcart .cartn{margin-left:0}
 .qbox{display:flex;border:1px solid #d9d9d9;width:110px}
 .qbox button{width:34px;height:34px;font-size:16px}
 .qbox span{flex:1;display:flex;align-items:center;justify-content:center}
+.qin{width:150px;margin-top:6px}.qin input{flex:1;min-width:0;border:0;text-align:center;font:inherit;font-size:15px;-moz-appearance:textfield}.qin input::-webkit-inner-spin-button,.qin input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.info select:disabled{color:#aaa}
 .crow .sub{font-weight:700;text-align:right;white-space:nowrap}
 .crow .cover div,.ths .cover div{font-size:11px!important}.crow .cover small,.ths .cover small{display:none}
 .crow .del{color:#999;font-size:18px}
@@ -375,7 +377,7 @@ const nt=n=>'NT$ '+Number(n||0).toLocaleString();
 const enc=encodeURIComponent;
 
 function apply(j){
-  P=j.products.map(x=>({id:x.id,n:x.name,c:x.cat,s:x.sub,p:Number(x.price)||0,st:x.stock,d:x.desc,hot:x.hot,cars:x.cars||[],vn:x.varName||'規格',vs:Array.isArray(x.vars)?x.vars:[],
+  P=j.products.map(x=>({id:x.id,n:x.name,c:x.cat,s:x.sub,p:Number(x.price)||0,st:x.stock,d:x.desc,hot:x.hot,cars:x.cars||[],vn:x.varName||'規格',vg:x.groupName||'',vs:Array.isArray(x.vars)?x.vars:[],
     img:x.photos&&x.photos.length?x.photos.map(u=>XC.photo(u)):null,cv:[x.cover||'',x.coverEn||'']}));
   CATS=j.cats||[];BANNERS=j.banners||[];SITE=j.site||SITE;
   chrome();
@@ -386,6 +388,7 @@ let cart=JSON.parse(localStorage.getItem('xc_site_cart')||'[]');
 const saveCart=()=>{localStorage.setItem('xc_site_cart',JSON.stringify(cart));const n=cart.reduce((a,c)=>a+c.q,0);document.querySelectorAll('.cartn').forEach(e=>e.textContent=n||'');if(typeof miniCart==='function')miniCart()};
 const addCart=(id,q,v)=>{v=v||'';const c=cart.find(c=>c.id===id&&(c.v||'')===v);c?c.q+=q:cart.push({id,q,v});saveCart()};
 // 有規格的商品：最低價＋「起」
+const vkey=v=>(v.g?v.g+'｜':'')+v.name, vlabel=v=>(v.g?v.g+' ':'')+v.name;
 const from=x=>x.vs.length&&x.vs.some(v=>v.price!==x.vs[0].price)?' 起':'';
 const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',1600)};
 
@@ -394,7 +397,7 @@ function pic(x,big){
   return `<div class="cover" style="background-image:url(${H})"><div style="font-size:${big?40:17}px">${esc(x.cv[0])}<small>${esc(x.cv[1])}</small></div>${big?`<span class="wm">Photographer's portfolio of the owner of XUCHI MOTO</span>`:''}</div>`;
 }
 const card=x=>`<a class="card" href="#/p/${x.id}"><div class="im">${pic(x)}</div><div class="nm">${esc(x.n)}</div><div class="pr">${nt(x.p)}${from(x)}</div></a>`;
-const hit=(x,q)=>(x.n+' '+x.cars.join(' ')+' '+x.vs.map(v=>v.name).join(' ')).toUpperCase().includes(q.toUpperCase());
+const hit=(x,q)=>(x.n+' '+x.cars.join(' ')+' '+x.vs.map(vlabel).join(' ')).toUpperCase().includes(q.toUpperCase());
 
 function list(o){
   o=o||{};
@@ -484,17 +487,18 @@ function detail(id){
   // 人氣推薦：後台勾「人氣推薦」的優先，再補同分類、其他，共 8 件
   const rec=[...new Set([...P.filter(p=>p.hot),...P.filter(p=>p.c===x.c),...P])].filter(p=>p.id!==id).slice(0,8);
   const imgs=x.img||[null];
-  const max=x.st===''||x.st==null?10:Math.min(Number(x.st),10);
+  const max=x.st===''||x.st==null||x.vs.length?99:Number(x.st);
   $('#app').innerHTML=`<div class="pd">
     <div class="gal"><div class="big" id="big">${pic(x,1)}${imgs.length>1?'<a class="ar l">‹</a><a class="ar r">›</a>':''}</div>
       <div class="ths">${imgs.map((u,k)=>`<div class="${k?'':'on'}" data-k="${k}">${u?`<img src="${esc(u)}">`:pic(x)}</div>`).join('')}</div></div>
     <div class="info">
       <h1>${esc(x.n)}</h1>
       <div class="price" id="pp">${nt(x.p)}${from(x)}</div>
-      ${x.vs.length?`<div class="lb">${esc(x.vn)}</div><select id="vr"><option value="">請選擇${esc(x.vn)}</option>${x.vs.map((v,k)=>`<option value="${k}">${esc(v.name)}${v.out?'（缺貨）':''}</option>`).join('')}</select><div class="stock" id="vout" style="display:none">這個${esc(x.vn)}目前缺貨，可 LINE 詢問調貨</div>`:''}
+      ${x.vg?`<div class="lb">${esc(x.vg)}</div><select id="vg"><option value="">請選擇${esc(x.vg)}</option>${[...new Set(x.vs.map(v=>v.g||''))].map(g=>`<option>${esc(g)}</option>`).join('')}</select>`:''}
+      ${x.vs.length?`<div class="lb">${esc(x.vn)}</div><select id="vr"></select><div class="stock" id="vout" style="display:none">這個${esc(x.vn)}目前缺貨，可 LINE 詢問調貨</div>`:''}
       ${x.vs.length||x.st===''||x.st==null?'':`<div class="stock">${Number(x.st)>0?`僅剩下 ${x.st} 件`:'目前缺貨，可 LINE 詢問調貨'}</div>`}
       <div class="lb">數量</div>
-      <select id="qt">${Array.from({length:Math.max(max,1)},(_,k)=>`<option>${k+1}</option>`).join('')}</select>
+      <div class="qbox qin"><button type="button" data-d="-1">−</button><input id="qt" type="number" min="1" max="${Math.max(max,1)}" value="1" inputmode="numeric"><button type="button" data-d="1">＋</button></div>
       <div class="btns"><button class="add" id="add">加入購物車</button><button class="buy" id="buy">立即購買</button></div>
       <h3>商品細節</h3>
       <div class="desc">${esc(x.d)}</div>
@@ -505,10 +509,18 @@ function detail(id){
     document.querySelectorAll('.ths div').forEach(d=>d.onclick=()=>show(+d.dataset.k));
     $('#big .l').onclick=()=>show(k-1);$('#big .r').onclick=()=>show(k+1);}
   // 規格：選了才更新價格；缺貨的不能加
-  const pickV=()=>{if(!x.vs.length)return '';const v=x.vs[$('#vr').value];if(!v){toast('請先選擇'+x.vn);$('#vr').focus();return null}if(v.out){toast('這個'+x.vn+'目前缺貨，可 LINE 詢問');return null}return v.name};
-  if(x.vs.length)$('#vr').onchange=()=>{const v=x.vs[$('#vr').value];$('#pp').textContent=v?nt(v.price):nt(x.p)+from(x);$('#vout').style.display=v&&v.out?'block':'none'};
-  $('#add').onclick=()=>{const v=pickV();if(v==null)return;addCart(id,+$('#qt').value,v);toast('已加入購物車');if(innerWidth>760){miniCart();$('#mini').classList.add('on')}};
-  $('#buy').onclick=()=>{const v=pickV();if(v==null)return;addCart(id,+$('#qt').value,v);location.hash='#/cart'};
+  // 數量：−／＋ 或直接打，限 1～上限
+  const qmax=Math.max(max,1),qv=()=>{const n=Math.round(+$('#qt').value)||1;return Math.min(qmax,Math.max(1,n))};
+  document.querySelectorAll('.qin button').forEach(b=>b.onclick=()=>{$('#qt').value=Math.min(qmax,Math.max(1,qv()+ +b.dataset.d))});
+  $('#qt').onchange=()=>{$('#qt').value=qv()};
+  // 規格：有第一層（例如品牌）就先選第一層，第二層只列那一組
+  const fillV=()=>{const g=x.vg?$('#vg').value:null;
+    $('#vr').innerHTML=`<option value="">${x.vg&&!g?'先選'+esc(x.vg):'請選擇'+esc(x.vn)}</option>`+x.vs.map((v,k)=>[v,k]).filter(([v])=>!x.vg||(g&&(v.g||'')===g)).map(([v,k])=>`<option value="${k}">${esc(v.name)}${v.out?'（缺貨）':''}</option>`).join('');
+    $('#vr').disabled=!!x.vg&&!g;$('#vr').onchange()};
+  const pickV=()=>{if(!x.vs.length)return '';const v=x.vs[$('#vr').value];if(!v){toast('請先選擇'+(x.vg&&!$('#vg').value?x.vg:x.vn));($('#vg')&&!$('#vg').value?$('#vg'):$('#vr')).focus();return null}if(v.out){toast('這個'+x.vn+'目前缺貨，可 LINE 詢問');return null}return vkey(v)};
+  if(x.vs.length){$('#vr').onchange=()=>{const v=x.vs[$('#vr').value];$('#pp').textContent=v?nt(v.price):nt(x.p)+from(x);$('#vout').style.display=v&&v.out?'block':'none'};if(x.vg)$('#vg').onchange=fillV;fillV()}
+  $('#add').onclick=()=>{const v=pickV();if(v==null)return;addCart(id,qv(),v);toast('已加入購物車');if(innerWidth>760){miniCart();$('#mini').classList.add('on')}};
+  $('#buy').onclick=()=>{const v=pickV();if(v==null)return;addCart(id,qv(),v);location.hash='#/cart'};
   scrollTo(0,0);
 }
 
@@ -519,7 +531,7 @@ const slotList=()=>Array.isArray(SITE.slots)?SITE.slots:['上午 11:00–13:00',
 const curShip=()=>shipList().find(x=>x.name===localStorage.getItem('xc_site_ship'));
 const cartRows=()=>cart.map((c,k)=>{const x=P.find(p=>p.id===c.id);if(!x)return null;
   if(!c.v)return x.vs.length?null:{...c,k,x,pr:x.p,nm:x.n};
-  const v=x.vs.find(v=>v.name===c.v);return v?{...c,k,x,pr:v.price,nm:x.n+'（'+v.name+'）'}:null}).filter(Boolean);
+  const v=x.vs.find(v=>vkey(v)===c.v);return v?{...c,k,x,pr:v.price,nm:x.n+'（'+vlabel(v)+'）'}:null}).filter(Boolean);
 const cartSum=rows=>rows.reduce((a,r)=>a+r.pr*r.q,0);
 const cartDel=k=>{cart.splice(k,1);saveCart()};
 const steps=n=>`<div class="steps">${['購物車','填寫資料','完成訂購'].map((t,k)=>`<div class="${k<n?'on':''}"><i>${k+1}</i>${t}</div>`).join('')}</div>`;
