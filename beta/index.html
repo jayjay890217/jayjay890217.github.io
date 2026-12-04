@@ -519,7 +519,7 @@ function detail(id){
   // 庫存：計算庫存的商品看 KEY單 數字（null＝還沒讀到／沒綁）；0 或後台勾缺貨＝不能加
   const curV=()=>x.vs.length?x.vs[$('#vr').value]:null;
   const sq=v=>stockOf(x,v?vkey(v):'');
-  const isOut=v=>{const q=sq(v);return !!(v&&v.out)||(q!=null&&q<=0)};
+  const isOut=v=>{const q=sq(v);return q!=null?q<=0:!!(v&&v.out)};   // 綁 KEY單 的只看 KEY單 數字
   // 數量：−／＋ 或直接打，限 1～庫存（純介紹最多 99）
   const qmax=()=>{const q=sq(curV());return q>0?Math.min(q,99):99};
   const qv=()=>{const n=Math.round(+$('#qt').value)||1;return Math.min(qmax(),Math.max(1,n))};

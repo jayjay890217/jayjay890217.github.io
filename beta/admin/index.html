@@ -433,14 +433,14 @@ function drawVars() {
   $('#eVAddG').classList.toggle('hidden', !on); $('#eVars').classList.toggle('trk', track());
   $('#eVars').innerHTML = V.map((G, gi) => `<div class="vg">
     ${on ? `<div class="vgh"><input class="vgn" data-gi="${gi}" value="${esc(G.g)}" placeholder="${esc(n1)}，例如 SYM"><button type="button" class="vgdel" data-gi="${gi}">刪除這組</button></div>` : ''}
-    ${G.rows.map((r, ri) => `<div class="vrow" data-gi="${gi}" data-ri="${ri}"><input class="vn" value="${esc(r.name)}" placeholder="${esc(n2)}"><input class="vp" type="number" min="0" inputmode="numeric" value="${r.price === '' || r.price == null ? '' : r.price}" placeholder="價格">${track() ? `<input class="vk${r.kid ? ' ok' : ''}" list="kdl" value="${esc(kdLabel(r.kid))}" placeholder="KEY單 零件（打名稱搜尋）">` : ''}<label class="vo"><input type="checkbox" class="vout" ${r.out ? 'checked' : ''}>缺貨</label><button type="button" class="vdel" title="刪除">✕</button></div>`).join('')}
+    ${G.rows.map((r, ri) => `<div class="vrow" data-gi="${gi}" data-ri="${ri}"><input class="vn" value="${esc(r.name)}" placeholder="${esc(n2)}"><input class="vp" type="number" min="0" inputmode="numeric" value="${r.price === '' || r.price == null ? '' : r.price}" placeholder="價格">${track() ? `<input class="vk${r.kid ? ' ok' : ''}" list="kdl" value="${esc(kdLabel(r.kid))}" placeholder="KEY單 零件（打名稱搜尋）">` : ''}<label class="vo" ${track() && r.kid ? 'title="綁了 KEY單：有沒有貨看 KEY單 庫存" style="opacity:.35"' : ''}><input type="checkbox" class="vout" ${r.out && !(track() && r.kid) ? 'checked' : ''} ${track() && r.kid ? 'disabled' : ''}>缺貨</label><button type="button" class="vdel" title="刪除">✕</button></div>`).join('')}
     <button type="button" class="vadd" data-gi="${gi}">＋ 新增${esc(n2)}</button></div>`).join('');
   $('#eVars').querySelectorAll('.vrow').forEach(el => {
     const r = () => V[el.dataset.gi].rows[el.dataset.ri];
     el.querySelector('.vn').oninput = e => { r().name = e.target.value; varHint(); };
     el.querySelector('.vp').oninput = e => { r().price = e.target.value === '' ? '' : Math.max(0, Math.round(+e.target.value)); varHint(); };
     el.querySelector('.vout').onchange = e => { r().out = e.target.checked; varHint(); };
-    const vk = el.querySelector('.vk'); if (vk) vk.onchange = () => { r().kid = kidOf(vk.value); vk.value = kdLabel(r().kid); vk.classList.toggle('ok', !!r().kid); varHint(); };
+    const vk = el.querySelector('.vk'); if (vk) vk.onchange = () => { r().kid = kidOf(vk.value); vk.value = kdLabel(r().kid); vk.classList.toggle('ok', !!r().kid); drawVars(); };
     el.querySelector('.vdel').onclick = () => { V[el.dataset.gi].rows.splice(el.dataset.ri, 1); drawVars(); };
   });
   $('#eVars').querySelectorAll('.vgn').forEach(el => el.oninput = () => { V[el.dataset.gi].g = el.value; varHint(); });
@@ -462,7 +462,7 @@ function varsOut() {          // 存檔用：空白列略過
     if (!name && r.price === '') return;
     if (!name || r.price === '' || r.price == null) { bad.push(name || '（沒名稱）'); return; }
     if (on && !String(G.g || '').trim()) { bad.push(name + '（組名沒填）'); return; }
-    out.push(Object.assign(on ? { g: String(G.g).trim() } : {}, { name, price: +r.price, out: !!r.out }, r.kid ? { kid: r.kid } : {}));
+    out.push(Object.assign(on ? { g: String(G.g).trim() } : {}, { name, price: +r.price, out: !!r.out && !(track() && r.kid) }, r.kid ? { kid: r.kid } : {}));
   }));
   return { ok: out, bad };
 }
