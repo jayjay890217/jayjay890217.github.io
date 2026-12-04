@@ -203,6 +203,10 @@ header{background:#000;color:#fff;display:flex;align-items:center;gap:30px;paddi
     <div class="f"><label>商品名稱<small>可以把適用車型、關鍵字寫進去，客人比較搜得到</small></label><input id="eName" maxlength="80"></div>
     <div class="row2"><div class="f"><label>分類</label><select id="eCat"></select></div><div class="f"><label>子分類</label><select id="eSub"></select></div></div>
     <div class="row2"><div class="f"><label>價格（元）</label><input id="ePrice" type="number" min="0" inputmode="numeric"></div><div class="f"><label>庫存<small>前台顯示「僅剩下 N 件」；空白＝不顯示</small></label><input id="eStock" type="number" min="0" inputmode="numeric"></div></div>
+    <div class="f"><label>規格（選填）<small>有分尺寸、車型、顏色，價格不同時用；一行一個：名稱 空格 價格，缺貨的在最後寫「缺貨」</small></label>
+      <input id="eVarName" placeholder="規格叫什麼，例如：尺寸、適用車型、顏色" maxlength="20" style="margin-bottom:8px">
+      <textarea id="eVars" rows="6" placeholder="110/70/12 1400&#10;120/70/12 1500&#10;130/70/12 1550 缺貨"></textarea>
+      <div class="hint" id="eVarHint" style="font-size:12px;color:#888;margin-top:4px"></div></div>
     <div class="f"><label>適用車型<small>打字後按 Enter；整台都能用寫「通用」</small></label><div class="chips" id="eCars"></div></div>
     <div class="f"><label>商品細節<small>一行一行寫，✅ 開頭看起來比較整齊</small></label><textarea id="eDesc" rows="9"></textarea></div>
     <div class="f" id="eCvW"><label>沒照片時的封面字<small>維修、保養這種沒照片的項目，會用店裡照片加這行字當封面</small></label>
@@ -347,6 +351,7 @@ function openEd(p) {
   $('#eT').textContent = p ? '編輯商品' : '新增商品';
   $('#eDel').classList.toggle('hidden', !p);
   $('#eName').value = E.name; $('#ePrice').value = E.price; $('#eStock').value = E.stock ?? '';
+  $('#eVarName').value = E.varName || ''; $('#eVars').value = (E.vars || []).map(v => v.name + ' ' + v.price + (v.out ? ' 缺貨' : '')).join('\n'); varHint();
   $('#eDesc').value = E.desc || ''; $('#eCover').value = E.cover || ''; $('#eCoverEn').value = E.coverEn || '';
   $('#eHot').checked = !!E.hot; $('#eOn').checked = E.on !== false;
   $('#eCat').innerHTML = D.cats.map(c => `<option>${esc(c.name)}</option>`).join('') + (E.cat && !D.cats.some(c => c.name === E.cat) ? `<option>${esc(E.cat)}</option>` : '');
@@ -378,14 +383,33 @@ function form() {
     stock: $('#eStock').value === '' ? '' : Math.max(0, Math.round(+$('#eStock').value)),
     desc: $('#eDesc').value.trim(), cover: $('#eCover').value.trim(), coverEn: $('#eCoverEn').value.trim(),
     hot: $('#eHot').checked, on: $('#eOn').checked,
+    varName: $('#eVarName').value.trim(), vars: parseVars().ok,
   });
 }
 function dirty() { return JSON.stringify(form()) !== E0; }
+// 規格：一行「名稱 價格 [缺貨]」；有規格時價格＝最低價（自動填）
+function parseVars() {
+  const ok = [], bad = [];
+  $('#eVars').value.split('\n').map(l => l.trim()).filter(Boolean).forEach(l => {
+    const m = l.match(/^(.+?)[\s,，、:：$＄]+(\d[\d,]*)\s*元?\s*(缺貨)?$/);
+    if (m) ok.push({ name: m[1].trim(), price: +m[2].replace(/,/g, ''), out: !!m[3] }); else bad.push(l);
+  });
+  return { ok, bad };
+}
+function varHint() {
+  const { ok, bad } = parseVars(), h = $('#eVarHint');
+  if (ok.length) $('#ePrice').value = Math.min(...ok.map(v => v.price));
+  $('#ePrice').readOnly = ok.length > 0;
+  h.style.color = bad.length ? '#c62828' : '#888';
+  h.textContent = bad.length ? '這幾行看不懂（最後要是價格）：' + bad.slice(0, 3).join('／') : ok.length ? `共 ${ok.length} 個規格，價格自動用最低的 ${Math.min(...ok.map(v => v.price))}，前台顯示「起」` : '';
+}
+$('#eVars').oninput = varHint;
 $('#eX').onclick = () => closeEd(); $('#eCancel').onclick = () => closeEd(); $('#veil').onclick = () => closeEd();
 $('#eSave').onclick = () => busy($('#eSave'), async () => {
   if (uploading) return toast('照片還在上傳，等一下再按');
   const f = form();
   if (!f.name) return toast('商品名稱要填');
+  if (parseVars().bad.length) return toast('規格有幾行看不懂，最後要是價格');
   if (f.price === '') return toast('價格要填');
   if (!f.photos.length && !f.cover) return toast('沒有照片的話，「沒照片時的封面字」要填');
   const j = await call('admin-save-product', { p: f });

@@ -375,7 +375,7 @@ const nt=n=>'NT$ '+Number(n||0).toLocaleString();
 const enc=encodeURIComponent;
 
 function apply(j){
-  P=j.products.map(x=>({id:x.id,n:x.name,c:x.cat,s:x.sub,p:Number(x.price)||0,st:x.stock,d:x.desc,hot:x.hot,cars:x.cars||[],
+  P=j.products.map(x=>({id:x.id,n:x.name,c:x.cat,s:x.sub,p:Number(x.price)||0,st:x.stock,d:x.desc,hot:x.hot,cars:x.cars||[],vn:x.varName||'規格',vs:Array.isArray(x.vars)?x.vars:[],
     img:x.photos&&x.photos.length?x.photos.map(u=>XC.photo(u)):null,cv:[x.cover||'',x.coverEn||'']}));
   CATS=j.cats||[];BANNERS=j.banners||[];SITE=j.site||SITE;
   chrome();
@@ -384,15 +384,17 @@ function apply(j){
 // 購物車：存在瀏覽器裡，送出時組成 LINE 訊息
 let cart=JSON.parse(localStorage.getItem('xc_site_cart')||'[]');
 const saveCart=()=>{localStorage.setItem('xc_site_cart',JSON.stringify(cart));const n=cart.reduce((a,c)=>a+c.q,0);document.querySelectorAll('.cartn').forEach(e=>e.textContent=n||'');if(typeof miniCart==='function')miniCart()};
-const addCart=(id,q)=>{const c=cart.find(c=>c.id===id);c?c.q+=q:cart.push({id,q});saveCart()};
+const addCart=(id,q,v)=>{v=v||'';const c=cart.find(c=>c.id===id&&(c.v||'')===v);c?c.q+=q:cart.push({id,q,v});saveCart()};
+// 有規格的商品：最低價＋「起」
+const from=x=>x.vs.length&&x.vs.some(v=>v.price!==x.vs[0].price)?' 起':'';
 const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',1600)};
 
 function pic(x,big){
   if(x.img) return `<img loading="lazy" src="${esc(x.img[0])}" alt="">`;
   return `<div class="cover" style="background-image:url(${H})"><div style="font-size:${big?40:17}px">${esc(x.cv[0])}<small>${esc(x.cv[1])}</small></div>${big?`<span class="wm">Photographer's portfolio of the owner of XUCHI MOTO</span>`:''}</div>`;
 }
-const card=x=>`<a class="card" href="#/p/${x.id}"><div class="im">${pic(x)}</div><div class="nm">${esc(x.n)}</div><div class="pr">${nt(x.p)}</div></a>`;
-const hit=(x,q)=>(x.n+' '+x.cars.join(' ')).toUpperCase().includes(q.toUpperCase());
+const card=x=>`<a class="card" href="#/p/${x.id}"><div class="im">${pic(x)}</div><div class="nm">${esc(x.n)}</div><div class="pr">${nt(x.p)}${from(x)}</div></a>`;
+const hit=(x,q)=>(x.n+' '+x.cars.join(' ')+' '+x.vs.map(v=>v.name).join(' ')).toUpperCase().includes(q.toUpperCase());
 
 function list(o){
   o=o||{};
@@ -488,8 +490,9 @@ function detail(id){
       <div class="ths">${imgs.map((u,k)=>`<div class="${k?'':'on'}" data-k="${k}">${u?`<img src="${esc(u)}">`:pic(x)}</div>`).join('')}</div></div>
     <div class="info">
       <h1>${esc(x.n)}</h1>
-      <div class="price">${nt(x.p)}</div>
-      ${x.st===''||x.st==null?'':`<div class="stock">${Number(x.st)>0?`僅剩下 ${x.st} 件`:'目前缺貨，可 LINE 詢問調貨'}</div>`}
+      <div class="price" id="pp">${nt(x.p)}${from(x)}</div>
+      ${x.vs.length?`<div class="lb">${esc(x.vn)}</div><select id="vr"><option value="">請選擇${esc(x.vn)}</option>${x.vs.map((v,k)=>`<option value="${k}">${esc(v.name)}${v.out?'（缺貨）':''}</option>`).join('')}</select><div class="stock" id="vout" style="display:none">這個${esc(x.vn)}目前缺貨，可 LINE 詢問調貨</div>`:''}
+      ${x.vs.length||x.st===''||x.st==null?'':`<div class="stock">${Number(x.st)>0?`僅剩下 ${x.st} 件`:'目前缺貨，可 LINE 詢問調貨'}</div>`}
       <div class="lb">數量</div>
       <select id="qt">${Array.from({length:Math.max(max,1)},(_,k)=>`<option>${k+1}</option>`).join('')}</select>
       <div class="btns"><button class="add" id="add">加入購物車</button><button class="buy" id="buy">立即購買</button></div>
@@ -501,8 +504,11 @@ function detail(id){
   if(x.img&&x.img.length>1){let k=0;const show=n=>{k=(n+x.img.length)%x.img.length;$('#big img').src=x.img[k];document.querySelectorAll('.ths div').forEach((d,i)=>d.classList.toggle('on',i===k))};
     document.querySelectorAll('.ths div').forEach(d=>d.onclick=()=>show(+d.dataset.k));
     $('#big .l').onclick=()=>show(k-1);$('#big .r').onclick=()=>show(k+1);}
-  $('#add').onclick=()=>{addCart(id,+$('#qt').value);toast('已加入購物車');if(innerWidth>760){miniCart();$('#mini').classList.add('on')}};
-  $('#buy').onclick=()=>{addCart(id,+$('#qt').value);location.hash='#/cart'};
+  // 規格：選了才更新價格；缺貨的不能加
+  const pickV=()=>{if(!x.vs.length)return '';const v=x.vs[$('#vr').value];if(!v){toast('請先選擇'+x.vn);$('#vr').focus();return null}if(v.out){toast('這個'+x.vn+'目前缺貨，可 LINE 詢問');return null}return v.name};
+  if(x.vs.length)$('#vr').onchange=()=>{const v=x.vs[$('#vr').value];$('#pp').textContent=v?nt(v.price):nt(x.p)+from(x);$('#vout').style.display=v&&v.out?'block':'none'};
+  $('#add').onclick=()=>{const v=pickV();if(v==null)return;addCart(id,+$('#qt').value,v);toast('已加入購物車');if(innerWidth>760){miniCart();$('#mini').classList.add('on')}};
+  $('#buy').onclick=()=>{const v=pickV();if(v==null)return;addCart(id,+$('#qt').value,v);location.hash='#/cart'};
   scrollTo(0,0);
 }
 
@@ -511,23 +517,26 @@ function detail(id){
 const shipList=()=>Array.isArray(SITE.ship)&&SITE.ship.length?SITE.ship:[{name:'到店取貨／安裝',desc:'免運費・到店付款，安裝商品可預約施工時間',fee:'免運費',addr:false},{name:'宅配寄送',desc:'運費另計・店家會用 LINE 告知運費與匯款帳號',fee:'另計',addr:true}];
 const slotList=()=>Array.isArray(SITE.slots)?SITE.slots:['上午 11:00–13:00','下午 13:00–17:00','晚上 17:00–21:00'];
 const curShip=()=>shipList().find(x=>x.name===localStorage.getItem('xc_site_ship'));
-const cartRows=()=>cart.map(c=>({...c,x:P.find(p=>p.id===c.id)})).filter(r=>r.x);
-const cartSum=rows=>rows.reduce((a,r)=>a+r.x.p*r.q,0);
+const cartRows=()=>cart.map((c,k)=>{const x=P.find(p=>p.id===c.id);if(!x)return null;
+  if(!c.v)return x.vs.length?null:{...c,k,x,pr:x.p,nm:x.n};
+  const v=x.vs.find(v=>v.name===c.v);return v?{...c,k,x,pr:v.price,nm:x.n+'（'+v.name+'）'}:null}).filter(Boolean);
+const cartSum=rows=>rows.reduce((a,r)=>a+r.pr*r.q,0);
+const cartDel=k=>{cart.splice(k,1);saveCart()};
 const steps=n=>`<div class="steps">${['購物車','填寫資料','完成訂購'].map((t,k)=>`<div class="${k<n?'on':''}"><i>${k+1}</i>${t}</div>`).join('')}</div>`;
 function miniCart(){
   const m=$('#mini');if(!m)return;const rows=cartRows(),sum=cartSum(rows);
-  m.innerHTML=rows.length?`<div class="ml">${rows.map(r=>`<div class="mi"><a class="im" href="#/p/${r.id}">${pic(r.x)}</a><div><b>${esc(r.x.n)}</b><span>${r.q}× ${nt(r.x.p)}</span></div><button data-id="${r.id}" title="刪除">✕</button></div>`).join('')}</div>
+  m.innerHTML=rows.length?`<div class="ml">${rows.map(r=>`<div class="mi"><a class="im" href="#/p/${r.id}">${pic(r.x)}</a><div><b>${esc(r.nm)}</b><span>${r.q}× ${nt(r.pr)}</span></div><button data-k="${r.k}" title="刪除">✕</button></div>`).join('')}</div>
     <div class="mt"><span>商品總計</span><span>${nt(sum)}</span></div><div class="ms">總計<b>${nt(sum)}</b></div><a class="mgo" href="#/cart">查看購物車</a>`
     :'<div class="me">購物車是空的</div>';
-  m.querySelectorAll('.mi button').forEach(b=>b.onclick=e=>{e.stopPropagation();cart=cart.filter(c=>c.id!==b.dataset.id);saveCart();miniCart();if(location.hash==='#/cart')cartPage()});
+  m.querySelectorAll('.mi button').forEach(b=>b.onclick=e=>{e.stopPropagation();cartDel(+b.dataset.k);miniCart();if(location.hash==='#/cart')cartPage()});
 }
 function cartPage(){
   const rows=cartRows(),sum=cartSum(rows),ship=curShip();
   $('#app').innerHTML=`<div class="cartp">${steps(1)}
     ${rows.length?`<div class="chead"><span></span><span>商品</span><span>數量</span><span>小計</span><span></span></div>`+rows.map(r=>`<div class="crow"><a class="im" href="#/p/${r.id}">${pic(r.x)}</a>
-      <div class="nm">${esc(r.x.n)}<small>${nt(r.x.p)}</small></div>
-      <div class="qbox"><button data-d="-1" data-id="${r.id}">−</button><span>${r.q}</span><button data-d="1" data-id="${r.id}">＋</button></div>
-      <div class="sub">${nt(r.x.p*r.q)}</div><button class="del" data-id="${r.id}" title="刪除">✕</button></div>`).join('')+`
+      <div class="nm">${esc(r.nm)}<small>${nt(r.pr)}</small></div>
+      <div class="qbox"><button data-d="-1" data-k="${r.k}">−</button><span>${r.q}</span><button data-d="1" data-k="${r.k}">＋</button></div>
+      <div class="sub">${nt(r.pr*r.q)}</div><button class="del" data-k="${r.k}" title="刪除">✕</button></div>`).join('')+`
       <div class="cbot"><div class="ship"><h3>選擇取貨方式</h3>
         ${shipList().map(x=>`<label><input type="radio" name="ship" value="${esc(x.name)}" ${ship&&ship.name===x.name?'checked':''}><span>${esc(x.name)}${x.desc?`<small>${esc(x.desc)}</small>`:''}</span></label>`).join('')}</div>
         <div class="sumbox"><h4>購物車總計</h4><div class="r"><span>商品總計</span><span>${nt(sum)}</span></div>
@@ -536,8 +545,8 @@ function cartPage(){
           <div class="nt">價格依車況可能調整，施工前一定先報價</div></div></div>
       <div class="cfoot"><a class="bk" href="#/shop">‹ 繼續購物</a><a class="go" href="#/checkout" id="tockout">前往結帳</a></div>`
     :'<p style="color:#888;font-size:16px;padding:40px 0;text-align:center">購物車是空的</p><div class="cact" style="justify-content:center"><a class="go" href="#/shop">去逛逛</a></div>'}</div>`;
-  document.querySelectorAll('.qbox button').forEach(b=>b.onclick=()=>{const c=cart.find(c=>c.id===b.dataset.id);c.q=Math.max(1,c.q+ +b.dataset.d);saveCart();cartPage()});
-  document.querySelectorAll('.del').forEach(b=>b.onclick=()=>{cart=cart.filter(c=>c.id!==b.dataset.id);saveCart();cartPage()});
+  document.querySelectorAll('.qbox button').forEach(b=>b.onclick=()=>{const c=cart[+b.dataset.k];c.q=Math.max(1,c.q+ +b.dataset.d);saveCart();cartPage()});
+  document.querySelectorAll('.del').forEach(b=>b.onclick=()=>{cartDel(+b.dataset.k);cartPage()});
   document.querySelectorAll('[name=ship]').forEach(r=>r.onchange=()=>{localStorage.setItem('xc_site_ship',r.value);$('#shipfee').textContent=(curShip()||{}).fee||'—'});
   const go=$('#tockout');if(go)go.onclick=e=>{if(!curShip()){e.preventDefault();toast('請先選擇取貨方式')}};
   scrollTo(0,0);
@@ -553,7 +562,7 @@ function checkout(){
     <section><h3>訂單備註</h3><textarea id="b_note" placeholder="想問的、想特別交代的都可以寫">${esc(v.note||'')}</textarea></section>
     <div class="ckbtn"><a href="#/cart">‹ 返回購物車</a><button id="send">確認送出</button></div>
     <p class="hint" style="margin-top:14px;text-align:right">按確認送出會打開 LINE，訂單內容已幫你寫好，在 LINE 按傳送才算完成</p></div>
-    <div class="ckside"><h4>商品明細</h4>${rows.map(r=>`<div class="it"><span class="im">${pic(r.x)}</span><span>${esc(r.x.n)}</span><span>${r.q}× ${nt(r.x.p)}</span></div>`).join('')}
+    <div class="ckside"><h4>商品明細</h4>${rows.map(r=>`<div class="it"><span class="im">${pic(r.x)}</span><span>${esc(r.nm)}</span><span>${r.q}× ${nt(r.pr)}</span></div>`).join('')}
       <div class="sumbox" style="padding:0;background:none;margin-top:6px"><div class="r"><span>商品總計</span><span>${nt(sum)}</span></div><div class="r"><span>運費</span><span>${esc(ship.fee||'—')}</span></div><div class="r big"><span>付款總金額</span><b>${nt(sum)}</b></div></div></div></div></div>`;
   const g=k=>{const e=$('#b_'+k);return e?e.value.trim():''};
   $('#send').onclick=()=>{
@@ -562,7 +571,7 @@ function checkout(){
     if(bad){bad.focus();toast('請填寫標示 * 的欄位');return}
     const b={name:g('name'),tel:g('tel'),car:g('car'),addr:g('addr'),day:g('day'),time:g('time'),note:g('note')};
     localStorage.setItem('xc_site_buyer',JSON.stringify({...v,...b}));
-    const L=['您好，我在官網下單：','【商品】',...rows.map(r=>`・${r.x.n} ×${r.q}（${nt(r.x.p*r.q)}）`),`商品合計 ${nt(sum)}`,
+    const L=['您好，我在官網下單：','【商品】',...rows.map(r=>`・${r.nm} ×${r.q}（${nt(r.pr*r.q)}）`),`商品合計 ${nt(sum)}`,
       `【取貨】${ship.name}${ship.fee?`（運費：${ship.fee}）`:''}`,`【姓名】${b.name}`,`【手機】${b.tel}`];
     if(b.car)L.push(`【車型／車牌】${b.car}`);
     if(ship.addr)L.push(`【地址】${b.addr}`);else if(b.day||b.time)L.push(`【希望到店】${b.day} ${b.time}`.trim());
