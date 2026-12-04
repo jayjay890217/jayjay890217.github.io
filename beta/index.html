@@ -166,7 +166,7 @@ nav .hcart .cartn{margin-left:0}
 .info{width:416px;flex:none}
 .info h1{font-size:24px;font-weight:700;line-height:1.55;min-height:75px}
 .info .price{color:var(--red);font-size:28px;font-weight:900;margin-top:65px;line-height:44px}
-.info .stock{font-size:14px;font-weight:700;margin-top:24px}
+.info .stock{font-size:14px;font-weight:700;margin-top:24px}.info .stock.ok{color:#2e7d32}
 .info .lb{font-size:14px;font-weight:700;margin-top:24px}
 .info select{width:100%;border:0;border-bottom:1px solid #d9d9d9;font:inherit;font-size:14px;padding:10px 0;margin-top:6px;background:none}
 .btns{display:flex;gap:12px;margin-top:40px}
@@ -377,12 +377,21 @@ const nt=n=>'NT$ '+Number(n||0).toLocaleString();
 const enc=encodeURIComponent;
 
 function apply(j){
-  P=j.products.map(x=>({id:x.id,n:x.name,c:x.cat,s:x.sub,p:Number(x.price)||0,st:x.stock,d:x.desc,hot:x.hot,cars:x.cars||[],vn:x.varName||'規格',vg:x.groupName||'',vs:Array.isArray(x.vars)?x.vars:[],
+  P=j.products.map(x=>({id:x.id,n:x.name,c:x.cat,s:x.sub,p:Number(x.price)||0,st:x.stock,d:x.desc,hot:x.hot,cars:x.cars||[],vn:x.varName||'規格',vg:x.groupName||'',tr:!!x.track,vs:Array.isArray(x.vars)?x.vars:[],
     img:x.photos&&x.photos.length?x.photos.map(u=>XC.photo(u)):null,cv:[x.cover||'',x.coverEn||'']}));
   CATS=j.cats||[];BANNERS=j.banners||[];SITE=j.site||SITE;
+  loadStock();
   chrome();
 }
 
+// 庫存：後台設「計算庫存」的商品，數字讀 KEY單（stock API，後端暫存 2 分鐘）；純商品介紹的不顯示、不限數量
+let STOCK=null,stockAt=0,stockHook=null;
+const stockOf=(x,k)=>{if(!x.tr||!STOCK)return null;const m=STOCK[x.id];return m&&k in m?m[k]:null};
+function loadStock(){
+  if(!P.some(x=>x.tr)||loadStock.busy||Date.now()-stockAt<60000)return;
+  loadStock.busy=1;
+  XC.call('stock').then(j=>{STOCK=j.stock||{};stockAt=Date.now();if(stockHook)stockHook()}).catch(()=>{STOCK=STOCK||{}}).finally(()=>{loadStock.busy=0});
+}
 // 購物車：存在瀏覽器裡，送出時組成 LINE 訊息
 let cart=JSON.parse(localStorage.getItem('xc_site_cart')||'[]');
 const saveCart=()=>{localStorage.setItem('xc_site_cart',JSON.stringify(cart));const n=cart.reduce((a,c)=>a+c.q,0);document.querySelectorAll('.cartn').forEach(e=>e.textContent=n||'');if(typeof miniCart==='function')miniCart()};
@@ -487,7 +496,6 @@ function detail(id){
   // 人氣推薦：後台勾「人氣推薦」的優先，再補同分類、其他，共 8 件
   const rec=[...new Set([...P.filter(p=>p.hot),...P.filter(p=>p.c===x.c),...P])].filter(p=>p.id!==id).slice(0,8);
   const imgs=x.img||[null];
-  const max=x.st===''||x.st==null||x.vs.length?99:Number(x.st);
   $('#app').innerHTML=`<div class="pd">
     <div class="gal"><div class="big" id="big">${pic(x,1)}${imgs.length>1?'<a class="ar l">‹</a><a class="ar r">›</a>':''}</div>
       <div class="ths">${imgs.map((u,k)=>`<div class="${k?'':'on'}" data-k="${k}">${u?`<img src="${esc(u)}">`:pic(x)}</div>`).join('')}</div></div>
@@ -495,10 +503,10 @@ function detail(id){
       <h1>${esc(x.n)}</h1>
       <div class="price" id="pp">${nt(x.p)}${from(x)}</div>
       ${x.vg?`<div class="lb">${esc(x.vg)}</div><select id="vg"><option value="">請選擇${esc(x.vg)}</option>${[...new Set(x.vs.map(v=>v.g||''))].map(g=>`<option>${esc(g)}</option>`).join('')}</select>`:''}
-      ${x.vs.length?`<div class="lb">${esc(x.vn)}</div><select id="vr"></select><div class="stock" id="vout" style="display:none">這個${esc(x.vn)}目前缺貨，可 LINE 詢問調貨</div>`:''}
-      ${x.vs.length||x.st===''||x.st==null?'':`<div class="stock">${Number(x.st)>0?`僅剩下 ${x.st} 件`:'目前缺貨，可 LINE 詢問調貨'}</div>`}
+      ${x.vs.length?`<div class="lb">${esc(x.vn)}</div><select id="vr"></select>`:''}
+      <div class="stock" id="kst" style="display:none"></div>
       <div class="lb">數量</div>
-      <div class="qbox qin"><button type="button" data-d="-1">−</button><input id="qt" type="number" min="1" max="${Math.max(max,1)}" value="1" inputmode="numeric"><button type="button" data-d="1">＋</button></div>
+      <div class="qbox qin"><button type="button" data-d="-1">−</button><input id="qt" type="number" min="1" value="1" inputmode="numeric"><button type="button" data-d="1">＋</button></div>
       <div class="btns"><button class="add" id="add">加入購物車</button><button class="buy" id="buy">立即購買</button></div>
       <h3>商品細節</h3>
       <div class="desc">${esc(x.d)}</div>
@@ -508,17 +516,33 @@ function detail(id){
   if(x.img&&x.img.length>1){let k=0;const show=n=>{k=(n+x.img.length)%x.img.length;$('#big img').src=x.img[k];document.querySelectorAll('.ths div').forEach((d,i)=>d.classList.toggle('on',i===k))};
     document.querySelectorAll('.ths div').forEach(d=>d.onclick=()=>show(+d.dataset.k));
     $('#big .l').onclick=()=>show(k-1);$('#big .r').onclick=()=>show(k+1);}
-  // 規格：選了才更新價格；缺貨的不能加
-  // 數量：−／＋ 或直接打，限 1～上限
-  const qmax=Math.max(max,1),qv=()=>{const n=Math.round(+$('#qt').value)||1;return Math.min(qmax,Math.max(1,n))};
-  document.querySelectorAll('.qin button').forEach(b=>b.onclick=()=>{$('#qt').value=Math.min(qmax,Math.max(1,qv()+ +b.dataset.d))});
+  // 庫存：計算庫存的商品看 KEY單 數字（null＝還沒讀到／沒綁）；0 或後台勾缺貨＝不能加
+  const curV=()=>x.vs.length?x.vs[$('#vr').value]:null;
+  const sq=v=>stockOf(x,v?vkey(v):'');
+  const isOut=v=>{const q=sq(v);return !!(v&&v.out)||(q!=null&&q<=0)};
+  // 數量：−／＋ 或直接打，限 1～庫存（純介紹最多 99）
+  const qmax=()=>{const q=sq(curV());return q>0?Math.min(q,99):99};
+  const qv=()=>{const n=Math.round(+$('#qt').value)||1;return Math.min(qmax(),Math.max(1,n))};
+  document.querySelectorAll('.qin button').forEach(b=>b.onclick=()=>{$('#qt').value=Math.min(qmax(),Math.max(1,qv()+ +b.dataset.d))});
   $('#qt').onchange=()=>{$('#qt').value=qv()};
+  const showSt=()=>{const v=curV(),e=$('#kst');let t='';
+    if(x.vs.length&&!v)t='';
+    else if(isOut(v))t=`這個${x.vs.length?x.vn:'商品'}目前缺貨，可 LINE 詢問調貨`;
+    else if(x.tr){const q=sq(v);t=q!=null?`現貨 ${q} 件`:STOCK?'':'庫存確認中…'}
+    e.textContent=t;e.style.display=t?'block':'none';e.classList.toggle('ok',/^現貨/.test(t));$('#qt').value=qv()};
   // 規格：有第一層（例如品牌）就先選第一層，第二層只列那一組
-  const fillV=()=>{const g=x.vg?$('#vg').value:null;
-    $('#vr').innerHTML=`<option value="">${x.vg&&!g?'先選'+esc(x.vg):'請選擇'+esc(x.vn)}</option>`+x.vs.map((v,k)=>[v,k]).filter(([v])=>!x.vg||(g&&(v.g||'')===g)).map(([v,k])=>`<option value="${k}">${esc(v.name)}${v.out?'（缺貨）':''}</option>`).join('');
+  const fillV=()=>{const g=x.vg?$('#vg').value:null,keep=$('#vr').value;
+    $('#vr').innerHTML=`<option value="">${x.vg&&!g?'先選'+esc(x.vg):'請選擇'+esc(x.vn)}</option>`+x.vs.map((v,k)=>[v,k]).filter(([v])=>!x.vg||(g&&(v.g||'')===g)).map(([v,k])=>`<option value="${k}">${esc(v.name)}${isOut(v)?'（缺貨）':''}</option>`).join('');
+    if([...$('#vr').options].some(o=>o.value===keep))$('#vr').value=keep;
     $('#vr').disabled=!!x.vg&&!g;$('#vr').onchange()};
-  const pickV=()=>{if(!x.vs.length)return '';const v=x.vs[$('#vr').value];if(!v){toast('請先選擇'+(x.vg&&!$('#vg').value?x.vg:x.vn));($('#vg')&&!$('#vg').value?$('#vg'):$('#vr')).focus();return null}if(v.out){toast('這個'+x.vn+'目前缺貨，可 LINE 詢問');return null}return vkey(v)};
-  if(x.vs.length){$('#vr').onchange=()=>{const v=x.vs[$('#vr').value];$('#pp').textContent=v?nt(v.price):nt(x.p)+from(x);$('#vout').style.display=v&&v.out?'block':'none'};if(x.vg)$('#vg').onchange=fillV;fillV()}
+  const pickV=()=>{
+    if(!x.vs.length){if(isOut(null)){toast('這個商品目前缺貨，可 LINE 詢問');return null}return ''}
+    const v=curV();if(!v){toast('請先選擇'+(x.vg&&!$('#vg').value?x.vg:x.vn));($('#vg')&&!$('#vg').value?$('#vg'):$('#vr')).focus();return null}
+    if(isOut(v)){toast('這個'+x.vn+'目前缺貨，可 LINE 詢問');return null}return vkey(v)};
+  if(x.vs.length){$('#vr').onchange=()=>{const v=curV();$('#pp').textContent=v?nt(v.price):nt(x.p)+from(x);showSt()};if(x.vg)$('#vg').onchange=fillV;fillV()}else showSt();
+  // KEY單 庫存讀到了就重畫這頁的庫存（換頁了就不管）
+  stockHook=()=>{if(location.hash!=='#/p/'+id||!$('#kst'))return;if(x.vs.length)fillV();else showSt()};
+  loadStock();
   $('#add').onclick=()=>{const v=pickV();if(v==null)return;addCart(id,qv(),v);toast('已加入購物車');if(innerWidth>760){miniCart();$('#mini').classList.add('on')}};
   $('#buy').onclick=()=>{const v=pickV();if(v==null)return;addCart(id,qv(),v);location.hash='#/cart'};
   scrollTo(0,0);

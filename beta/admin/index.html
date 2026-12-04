@@ -21,8 +21,11 @@ textarea{resize:vertical;line-height:1.7}
 .vrow{display:grid;grid-template-columns:1fr 110px auto 28px;gap:8px;align-items:center;padding:6px 8px}
 .vrow .vo{display:flex;align-items:center;gap:4px;font-size:13px;color:#666;white-space:nowrap}.vrow .vo input{width:auto;margin:0}
 .vrow .vdel{color:#999;font-size:15px}.vadd{color:#cd6921;font-size:13px;font-weight:700;padding:6px 10px 10px}
+.seg{display:flex;border:1px solid #d9d9d9;border-radius:4px;overflow:hidden;height:38px}.seg label{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;font-size:13px;cursor:pointer;white-space:nowrap;border-left:1px solid #d9d9d9}.seg label:first-child{border-left:0}.seg input{width:auto;margin:0}.seg label:has(input:checked){background:#fff3e8;color:#cd6921;font-weight:700}
+#eVars.trk .vrow{grid-template-columns:1fr 100px 1.3fr auto 28px}.vrow .vk{font-size:13px}.vrow .vk.ok{border-color:#2e7d32;color:#2e7d32}
+.kdb{display:inline-block;font-size:12px;color:#2e7d32;border:1px solid #2e7d32;border-radius:3px;padding:0 5px}
 .vact{display:flex;gap:8px;margin:4px 0 8px}.vact .btn{height:32px;padding:0 14px;font-size:13px}
-@media(max-width:600px){.vrow{grid-template-columns:1fr 84px auto 24px;gap:6px}}
+@media(max-width:600px){.vrow{grid-template-columns:1fr 84px auto 24px;gap:6px}#eVars.trk .vrow{grid-template-columns:1fr 84px auto 24px}#eVars.trk .vrow .vk{grid-column:1/-1;order:9}}
 .demo{background:#3a2a00;color:#ffd27a;font-size:13px;padding:6px 16px;text-align:center}
 .demo button{color:#fff;text-decoration:underline;margin-left:8px}
 
@@ -210,7 +213,9 @@ header{background:#000;color:#fff;display:flex;align-items:center;gap:30px;paddi
     <div class="f"><label>照片<small>第一張是封面・可以一次拖好幾張進來・最多 12 張</small></label><div class="phs" id="ePhs"></div><input type="file" id="eFile" accept="image/*" multiple class="hidden"></div>
     <div class="f"><label>商品名稱<small>可以把適用車型、關鍵字寫進去，客人比較搜得到</small></label><input id="eName" maxlength="80"></div>
     <div class="row2"><div class="f"><label>分類</label><select id="eCat"></select></div><div class="f"><label>子分類</label><select id="eSub"></select></div></div>
-    <div class="row2"><div class="f"><label>價格（元）</label><input id="ePrice" type="number" min="0" inputmode="numeric"></div><div class="f"><label>庫存<small>前台顯示「僅剩下 N 件」；空白＝不顯示</small></label><input id="eStock" type="number" min="0" inputmode="numeric"></div></div>
+    <div class="row2"><div class="f"><label>價格（元）</label><input id="ePrice" type="number" min="0" inputmode="numeric"></div><div class="f"><label>庫存<small>每件商品自己選</small></label><div class="seg"><label><input type="radio" name="eTrack" value="0">純商品介紹</label><label><input type="radio" name="eTrack" value="1">計算庫存（KEY單）</label></div></div></div>
+    <div class="f hidden" id="eKidW"><label>KEY單 零件<small>這件商品對應 KEY單 哪個零件；打名稱搜尋（只列 KEY單 有勾「管庫存」的）</small></label><input id="eKid" list="kdl" placeholder="打零件名稱，例如 GP901"><div class="hint" id="eKidH" style="font-size:12px;color:#888;margin-top:4px"></div></div>
+    <datalist id="kdl"></datalist>
     <div class="f"><label>規格（選填）<small>尺寸、車型、顏色等價格不一樣時用；可以先分一層（例如品牌），再分第二層（例如車型）</small></label>
       <div class="row2" style="margin-bottom:8px"><input id="eGName" placeholder="第一層（選填），例如：品牌、顏色" maxlength="20"><input id="eVarName" placeholder="第二層，例如：車型、尺寸" maxlength="20"></div>
       <div id="eVars"></div>
@@ -246,7 +251,7 @@ let token = localStorage.getItem(KEY) || '', D = null, E = null, E0 = '';
 const CK = 'xc_site_admin_cache';
 let stale = false;
 const call = async (api, body) => {
-  if (stale && api !== 'admin-data' && api !== 'admin-ticket') throw new Error('資料更新中，請等幾秒再存');
+  if (stale && api !== 'admin-data' && api !== 'admin-ticket' && api !== 'admin-kd-parts') throw new Error('資料更新中，請等幾秒再存');
   try { return await XC.call(api, Object.assign({ token }, body || {})); }
   catch (e) { if (e.code === 'LOGIN') { token = ''; stale = false; localStorage.removeItem(KEY); localStorage.removeItem(CK); view('vLogin'); } throw e; }
 };
@@ -325,7 +330,7 @@ function drawProds() {
     <td><div class="th">${thumb(p)}</div></td>
     <td class="nm"><b>${esc(p.name)}</b><small>${esc(p.cat || '（沒分類）')}${p.sub ? ' › ' + esc(p.sub) : ''}</small></td>
     <td class="pr">${money(p.price)}</td>
-    <td class="hide-m">${p.stock === '' || p.stock == null ? '<span class="mut">—</span>' : p.stock}</td>
+    <td class="hide-m">${p.track ? '<span class="kdb">KEY單</span>' : '<span class="mut">純介紹</span>'}</td>
     <td class="hide-m"><span class="sw ${p.hot ? 'on' : ''}" data-k="hot"></span></td>
     <td><span class="sw ${p.on ? 'on' : ''}" data-k="on"></span></td>
     <td class="ops"><button data-e>編輯</button></td></tr>`).join('') || '<tr><td colspan="8" class="empty">沒有符合的商品</td></tr>';
@@ -360,8 +365,9 @@ function openEd(p) {
   E = p ? JSON.parse(JSON.stringify(p)) : { id: '', name: '', cat: ($('#pCat').value && $('#pCat').value !== '__none') ? $('#pCat').value : (D.cats[0] || {}).name || '', sub: '', price: '', stock: '', photos: [], cover: '', coverEn: '', desc: '', cars: [], hot: false, on: true };
   $('#eT').textContent = p ? '編輯商品' : '新增商品';
   $('#eDel').classList.toggle('hidden', !p);
-  $('#eName').value = E.name; $('#ePrice').value = E.price; $('#eStock').value = E.stock ?? '';
-  loadVars();
+  $('#eName').value = E.name; $('#ePrice').value = E.price;
+  KID = E.kid || ''; $$('input[name=eTrack]').forEach(r => r.checked = r.value === (E.track ? '1' : '0')); $('#eKid').value = kdLabel(KID); kidHint();
+  loadVars(); if (E.track) loadKd();
   $('#eDesc').value = E.desc || ''; $('#eCover').value = E.cover || ''; $('#eCoverEn').value = E.coverEn || '';
   $('#eHot').checked = !!E.hot; $('#eOn').checked = E.on !== false;
   $('#eCat').innerHTML = D.cats.map(c => `<option>${esc(c.name)}</option>`).join('') + (E.cat && !D.cats.some(c => c.name === E.cat) ? `<option>${esc(E.cat)}</option>` : '');
@@ -390,35 +396,51 @@ function form() {
   return Object.assign({}, E, {
     name: $('#eName').value.trim(), cat: $('#eCat').value, sub: $('#eSub').value,
     price: $('#ePrice').value === '' ? '' : Math.max(0, Math.round(+$('#ePrice').value)),
-    stock: $('#eStock').value === '' ? '' : Math.max(0, Math.round(+$('#eStock').value)),
+    stock: E.stock ?? '', track: track(), kid: KID,
     desc: $('#eDesc').value.trim(), cover: $('#eCover').value.trim(), coverEn: $('#eCoverEn').value.trim(),
     hot: $('#eHot').checked, on: $('#eOn').checked,
     groupName: gOn() ? $('#eGName').value.trim() : '', varName: $('#eVarName').value.trim(), vars: varsOut().ok,
   });
 }
 function dirty() { return JSON.stringify(form()) !== E0; }
+// ---------- 庫存模式：純商品介紹／計算庫存（讀 KEY單 零件庫存，官網不扣） ----------
+let KD = null, KDing = null, KID = '';
+const track = () => (document.querySelector('input[name=eTrack]:checked') || {}).value === '1';
+const kdLabel = id => { if (!id) return ''; const x = KD && KD.find(p => p[0] === id); return x ? x[1] + '｜' + id : id; };
+const kidOf = v => { v = String(v || '').trim(); if (!v) return ''; const m = v.match(/｜([^｜]+)$/); if (m) return m[1].trim(); const x = KD && KD.find(p => p[0] === v || p[1] === v); return x ? x[0] : (toast('KEY單 找不到這個零件，請從清單選'), ''); };
+function kidHint() { const x = KD && KD.find(p => p[0] === KID); $('#eKidH').textContent = KID ? (x ? 'KEY單 現在庫存 ' + x[2] : '（零件清單讀取中…）') : ''; $('#eKid').classList.toggle('ok', !!KID); }
+function loadKd() {
+  if (KD || KDing) return KDing;
+  return (KDing = call('admin-kd-parts').then(j => {
+    KD = j.parts; $('#kdl').innerHTML = KD.map(p => `<option value="${esc(p[1] + '｜' + p[0])}">庫存 ${p[2]}</option>`).join('');
+    if (E) { $('#eKid').value = kdLabel(KID); kidHint(); drawVars(); }
+  }).catch(e => { toast('讀 KEY單 零件失敗：' + e.message); }).finally(() => { KDing = null; }));
+}
+$$('input[name=eTrack]').forEach(r => r.onchange = () => { if (track()) loadKd(); drawVars(); });
+$('#eKid').onchange = () => { KID = kidOf($('#eKid').value); $('#eKid').value = kdLabel(KID); kidHint(); };
 // 規格：V＝[{g:第一層的值, rows:[{name, price, out}]}]；第一層沒填名稱就只有一組、不顯示組名
 let V = [];
 const gOn = () => !!$('#eGName').value.trim();
 function loadVars() {
   $('#eGName').value = E.groupName || ''; $('#eVarName').value = E.varName || '';
   V = [];
-  (E.vars || []).forEach(v => { const g = v.g || ''; let G = V.find(x => x.g === g); if (!G) V.push(G = { g, rows: [] }); G.rows.push({ name: v.name, price: v.price, out: !!v.out }); });
+  (E.vars || []).forEach(v => { const g = v.g || ''; let G = V.find(x => x.g === g); if (!G) V.push(G = { g, rows: [] }); G.rows.push({ name: v.name, price: v.price, out: !!v.out, kid: v.kid || '' }); });
   if (!V.length) V.push({ g: '', rows: [] });
   $('#ePasteW').classList.add('hidden'); drawVars();
 }
 function drawVars() {
   const on = gOn(), n2 = $('#eVarName').value.trim() || '規格', n1 = $('#eGName').value.trim();
-  $('#eVAddG').classList.toggle('hidden', !on);
+  $('#eVAddG').classList.toggle('hidden', !on); $('#eVars').classList.toggle('trk', track());
   $('#eVars').innerHTML = V.map((G, gi) => `<div class="vg">
     ${on ? `<div class="vgh"><input class="vgn" data-gi="${gi}" value="${esc(G.g)}" placeholder="${esc(n1)}，例如 SYM"><button type="button" class="vgdel" data-gi="${gi}">刪除這組</button></div>` : ''}
-    ${G.rows.map((r, ri) => `<div class="vrow" data-gi="${gi}" data-ri="${ri}"><input class="vn" value="${esc(r.name)}" placeholder="${esc(n2)}"><input class="vp" type="number" min="0" inputmode="numeric" value="${r.price === '' || r.price == null ? '' : r.price}" placeholder="價格"><label class="vo"><input type="checkbox" class="vout" ${r.out ? 'checked' : ''}>缺貨</label><button type="button" class="vdel" title="刪除">✕</button></div>`).join('')}
+    ${G.rows.map((r, ri) => `<div class="vrow" data-gi="${gi}" data-ri="${ri}"><input class="vn" value="${esc(r.name)}" placeholder="${esc(n2)}"><input class="vp" type="number" min="0" inputmode="numeric" value="${r.price === '' || r.price == null ? '' : r.price}" placeholder="價格">${track() ? `<input class="vk${r.kid ? ' ok' : ''}" list="kdl" value="${esc(kdLabel(r.kid))}" placeholder="KEY單 零件（打名稱搜尋）">` : ''}<label class="vo"><input type="checkbox" class="vout" ${r.out ? 'checked' : ''}>缺貨</label><button type="button" class="vdel" title="刪除">✕</button></div>`).join('')}
     <button type="button" class="vadd" data-gi="${gi}">＋ 新增${esc(n2)}</button></div>`).join('');
   $('#eVars').querySelectorAll('.vrow').forEach(el => {
     const r = () => V[el.dataset.gi].rows[el.dataset.ri];
     el.querySelector('.vn').oninput = e => { r().name = e.target.value; varHint(); };
     el.querySelector('.vp').oninput = e => { r().price = e.target.value === '' ? '' : Math.max(0, Math.round(+e.target.value)); varHint(); };
     el.querySelector('.vout').onchange = e => { r().out = e.target.checked; varHint(); };
+    const vk = el.querySelector('.vk'); if (vk) vk.onchange = () => { r().kid = kidOf(vk.value); vk.value = kdLabel(r().kid); vk.classList.toggle('ok', !!r().kid); varHint(); };
     el.querySelector('.vdel').onclick = () => { V[el.dataset.gi].rows.splice(el.dataset.ri, 1); drawVars(); };
   });
   $('#eVars').querySelectorAll('.vgn').forEach(el => el.oninput = () => { V[el.dataset.gi].g = el.value; varHint(); });
@@ -440,7 +462,7 @@ function varsOut() {          // 存檔用：空白列略過
     if (!name && r.price === '') return;
     if (!name || r.price === '' || r.price == null) { bad.push(name || '（沒名稱）'); return; }
     if (on && !String(G.g || '').trim()) { bad.push(name + '（組名沒填）'); return; }
-    out.push(Object.assign(on ? { g: String(G.g).trim() } : {}, { name, price: +r.price, out: !!r.out }));
+    out.push(Object.assign(on ? { g: String(G.g).trim() } : {}, { name, price: +r.price, out: !!r.out }, r.kid ? { kid: r.kid } : {}));
   }));
   return { ok: out, bad };
 }
@@ -448,6 +470,7 @@ function varHint() {
   const { ok, bad } = varsOut(), h = $('#eVarHint');
   if (ok.length) $('#ePrice').value = Math.min(...ok.map(v => v.price));
   $('#ePrice').readOnly = ok.length > 0;
+  $('#eKidW').classList.toggle('hidden', !track() || ok.length > 0 || V.some(G => G.rows.length));
   h.style.color = bad.length ? '#c62828' : '#888';
   h.textContent = bad.length ? '這幾個名稱或價格沒填：' + bad.slice(0, 3).join('／') : ok.length ? `共 ${ok.length} 個規格，商品價格自動用最低的 ${Math.min(...ok.map(v => v.price))}，前台顯示「起」` : '';
 }
@@ -489,6 +512,7 @@ $('#eSave').onclick = () => busy($('#eSave'), async () => {
   if (varsOut().bad.length) return toast('規格有名稱或價格沒填：' + varsOut().bad[0]);
   if (f.vars.length && !f.varName) return toast('規格的「第二層」名稱要填，例如：車型、尺寸');
   if (f.price === '') return toast('價格要填');
+  if (f.track && !(f.vars.length ? f.vars.some(v => v.kid) : f.kid)) return toast('「計算庫存」要選 KEY單 零件（或改回「純商品介紹」）');
   if (!f.photos.length && !f.cover) return toast('沒有照片的話，「沒照片時的封面字」要填');
   const j = await call('admin-save-product', { p: f });
   D.products = j.products; drawProds(); closeEd(true); toast('已儲存');
