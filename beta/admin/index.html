@@ -119,6 +119,10 @@ header{background:#000;color:#fff;display:flex;align-items:center;gap:30px;paddi
 .sec{padding:20px;margin-bottom:18px}
 .sec h3{font-size:16px;margin-bottom:14px}
 .pg{border:1px solid var(--line);border-radius:4px;padding:14px;margin-bottom:12px}
+.mrow{display:grid;grid-template-columns:1fr 1.4fr 28px;gap:8px;align-items:start;margin-bottom:6px}.mrow .vdel,.mbtn{height:38px}
+.lnk select{width:100%}.lnk input{margin-top:6px}
+.mhead{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}.mhead .btn{height:32px;padding:0 12px}
+@media(max-width:600px){.mrow{grid-template-columns:1fr 28px}.mrow .lnk{grid-column:1/-1;order:9}}
 
 /* 共用 */
 .modal{position:fixed;inset:0;background:#0006;z-index:60;display:none;align-items:center;justify-content:center;padding:20px}
@@ -196,7 +200,10 @@ header{background:#000;color:#fff;display:flex;align-items:center;gap:30px;paddi
   <div class="card sec"><h3>購物車：希望到店時段</h3>
     <div class="f"><label>時段<small>客人選「不用填地址」的取貨方式時可以選；打字後按 Enter；全部刪掉就不顯示</small></label><div class="chips" id="sSlots"></div></div>
   </div>
-  <div class="card sec"><h3>頁首「依車型搜尋商品」下拉</h3>
+  <div class="card sec"><h3>頁首選單<small class="mut" style="font-weight:400;margin-left:8px">「首頁」「全部商品」固定在最前面；這裡的選單排在後面，再接下面的說明頁</small></h3>
+    <div id="sMenus"></div><button class="btn g" id="sMenuAdd">＋ 新增選單</button>
+  </div>
+  <div class="card sec"><h3>「依車型搜尋商品」的車型<small class="mut" style="font-weight:400;margin-left:8px">頁首選單有勾「下拉自動列出車型」的會用這份</small></h3>
     <div class="f"><label>車型<small>客人點了會搜尋名稱或適用車型有這個字的商品；打字後按 Enter</small></label><div class="chips" id="sCars"></div></div>
   </div>
   <div class="card sec"><h3>說明頁<small class="mut" style="font-weight:400;margin-left:8px">頁首選單裡的文字頁</small></h3>
@@ -652,10 +659,46 @@ $('#bSave').onclick = () => busy($('#bSave'), async () => {
 
 // ---------- 網站設定 ----------
 let S = null;
+// 頁首選單：[{name, link, cars, subs:[{name, link}]}]；link＝站內 #/... 或 https://...，空白＝點了不跳
+const MENUS_DEF = [{ name: '新車資訊', link: '', subs: [{ name: 'SYM 新車', link: '' }, { name: '其他品牌', link: '' }] }, { name: '新車線上分期申辦', link: '', subs: [{ name: '分期試算', link: '' }, { name: '線上申辦', link: '' }] }, { name: '依車型搜尋商品', link: '', cars: true, subs: [] }];
+function linkOpts() {
+  return [['', '（點了不跳轉）'], ['#/', '首頁'], ['#/shop', '全部商品'],
+    ...D.cats.flatMap(c => [['#/c/' + c.name, '分類：' + c.name], ...(c.subs || []).map(x => ['#/c/' + c.name + '/' + x, '分類：' + c.name + '／' + x])]),
+    ...S.pages.filter(p => p.name).map(p => ['#/page/' + p.id, '說明頁：' + p.name]),
+    ...D.products.filter(p => p.on).map(p => ['#/p/' + p.id, '商品：' + p.name.slice(0, 30)])];
+}
+function linkSel(key, val) {
+  const o = linkOpts(), known = o.some(x => x[0] === (val || '')), cus = !known;
+  return `<div class="lnk"><select data-ls="${key}">${o.map(([v, t]) => `<option value="${esc(v)}" ${known && v === (val || '') ? 'selected' : ''}>${esc(t)}</option>`).join('')}<option value="__url" ${cus ? 'selected' : ''}>自訂網址（https://…）</option></select><input data-lu="${key}" class="${cus ? '' : 'hidden'}" value="${cus ? esc(val) : ''}" placeholder="https://..."></div>`;
+}
+function menuRef(key) { const [i, j] = key.split('.'); return j == null ? S.menus[+i] : S.menus[+i].subs[+j]; }
+function drawMenus() {
+  $('#sMenus').innerHTML = S.menus.map((m, i) => `<div class="pg">
+    <div class="row2"><div class="f"><label>選單名字</label><input data-mn="${i}" value="${esc(m.name)}" placeholder="例如 新車資訊"></div>
+    <div class="f"><label>點選單名字去哪<small>有下拉的通常不用設</small></label>${linkSel(String(i), m.link)}</div></div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin:0 0 8px;cursor:pointer"><input type="checkbox" data-mc="${i}" ${m.cars ? 'checked' : ''} style="width:auto;height:auto;margin:0">下拉自動列出車型（用下面「車型」那份）</label>
+    ${m.cars ? '' : `<div class="f" style="margin:0"><label>下拉項目<small>沒有項目＝不出現下拉，直接是一個連結</small></label>
+      ${m.subs.map((u, j) => `<div class="mrow"><input data-un="${i}.${j}" value="${esc(u.name)}" placeholder="項目名字">${linkSel(i + '.' + j, u.link)}<button type="button" class="vdel" data-ux="${i}.${j}" title="刪除">✕</button></div>`).join('')}
+      <button type="button" class="btn g mbtn" data-ua="${i}">＋ 新增下拉項目</button></div>`}
+    <div class="mhead"><button type="button" class="btn g" data-mu="${i}" ${i ? '' : 'disabled'}>往前</button><button type="button" class="btn g" data-md="${i}" ${i < S.menus.length - 1 ? '' : 'disabled'}>往後</button><button type="button" class="btn r" data-mx="${i}">刪除這個選單</button></div></div>`).join('') || '<p class="mut">目前沒有選單</p>';
+  $$('[data-mn]').forEach(x => x.oninput = () => S.menus[+x.dataset.mn].name = x.value);
+  $$('[data-un]').forEach(x => x.oninput = () => menuRef(x.dataset.un).name = x.value);
+  $$('[data-ls]').forEach(x => x.onchange = () => { const k = x.dataset.ls, u = $(`[data-lu="${k}"]`); if (x.value === '__url') { u.classList.remove('hidden'); menuRef(k).link = u.value.trim(); u.focus(); } else { u.classList.add('hidden'); menuRef(k).link = x.value; } });
+  $$('[data-lu]').forEach(x => x.oninput = () => menuRef(x.dataset.lu).link = x.value.trim());
+  $$('[data-mc]').forEach(x => x.onchange = () => { S.menus[+x.dataset.mc].cars = x.checked; drawMenus(); });
+  $$('[data-ua]').forEach(b => b.onclick = () => { S.menus[+b.dataset.ua].subs.push({ name: '', link: '' }); drawMenus(); });
+  $$('[data-ux]').forEach(b => b.onclick = () => { const [i, j] = b.dataset.ux.split('.'); S.menus[+i].subs.splice(+j, 1); drawMenus(); });
+  $$('[data-mx]').forEach(b => b.onclick = () => { if (confirm('刪除「' + (S.menus[+b.dataset.mx].name || '這個選單') + '」？')) { S.menus.splice(+b.dataset.mx, 1); drawMenus(); } });
+  $$('[data-mu]').forEach(b => b.onclick = () => { const i = +b.dataset.mu; S.menus.splice(i - 1, 0, S.menus.splice(i, 1)[0]); drawMenus(); });
+  $$('[data-md]').forEach(b => b.onclick = () => { const i = +b.dataset.md; S.menus.splice(i + 1, 0, S.menus.splice(i, 1)[0]); drawMenus(); });
+}
 function drawSite(keep) {
-  if (!keep) S = JSON.parse(JSON.stringify(D.site));
+  if (!keep) { S = JSON.parse(JSON.stringify(D.site)); S.pages = S.pages || []; const k = S.pages.find(p => p.id === '__menus'); if (k) { try { S.menus = JSON.parse(k.body); } catch (e) {} S.pages = S.pages.filter(p => p.id !== '__menus'); } }
   $('#sLine').value = S.line || ''; $('#sPhone').value = S.phone || ''; $('#sAddr').value = S.addr || ''; $('#sHours').value = S.hours || '';
   chips($('#sCars'), S.cars, '例如 JET');
+  if (!Array.isArray(S.menus)) S.menus = JSON.parse(JSON.stringify(MENUS_DEF));
+  S.menus.forEach(m => { if (!Array.isArray(m.subs)) m.subs = []; });
+  drawMenus();
   if (!Array.isArray(S.ship) || !S.ship.length) S.ship = [{name:'到店取貨／安裝',desc:'免運費・到店付款，安裝商品可預約施工時間',fee:'免運費',addr:false},{name:'宅配寄送',desc:'運費另計・店家會用 LINE 告知運費與匯款帳號',fee:'另計',addr:true}];
   if (!Array.isArray(S.slots)) S.slots = ['上午 11:00–13:00','下午 13:00–17:00','晚上 17:00–21:00'];
   if (S.ig == null) S.ig = 'https://www.instagram.com/xuchi_moto/';
@@ -681,13 +724,20 @@ function drawSite(keep) {
 ['Line', 'Phone', 'Addr', 'Hours'].forEach(k => $('#s' + k).oninput = e => S[k.toLowerCase()] = e.target.value.trim());
 ['Fb', 'Ig'].forEach(k => $('#s' + k).oninput = e => S[k.toLowerCase()] = e.target.value.trim());
 $('#sShipAdd').onclick = () => { S.ship.push({ name: '', desc: '', fee: '', addr: false }); drawSite(1); };
+$('#sMenuAdd').onclick = () => { S.menus.push({ name: '', link: '', subs: [] }); drawMenus(); };
 $('#sPgAdd').onclick = () => { S.pages.push({ id: 'p' + Date.now().toString(36), name: '', body: '' }); drawSite(1); };
 $('#sSave').onclick = () => busy($('#sSave'), async () => {
   if (S.pages.some(p => !p.name.trim())) return toast('說明頁的名字要填');
+  if (S.menus.some(m => !String(m.name).trim() || (!m.cars && m.subs.some(u => !String(u.name).trim())))) return toast('頁首選單和下拉項目的名字要填');
+  const lk = [...S.menus.map(m => m.link), ...S.menus.flatMap(m => m.cars ? [] : m.subs.map(u => u.link))];
+  if (lk.some(l => l && !/^(#\/|https?:\/\/)/.test(l))) return toast('自訂網址要用 https:// 開頭');
   if (!S.ship.length) return toast('至少要留一個取貨方式');
   if (S.ship.some(x => !x.name.trim())) return toast('取貨方式的名稱要填');
   if ([S.fb, S.ig].some(u => u && !/^https?:\/\//.test(u))) return toast('社群網址要用 https:// 開頭');
-  D.site = (await call('admin-site', { site: S })).site; drawSite(); toast('設定已儲存');
+  if (S.pages.length > 11) return toast('說明頁最多 11 頁');
+  // 頁首選單存成一筆隱藏的說明頁 __menus（後端照舊）
+  const send = Object.assign({}, S, { pages: [...S.pages, { id: '__menus', name: '頁首選單設定', body: JSON.stringify(S.menus) }] }); delete send.menus;
+  D.site = (await call('admin-site', { site: send })).site; drawSite(); toast('設定已儲存');
 });
 
 addEventListener('keydown', e => { if (e.key === 'Escape' && E) closeEd(); });

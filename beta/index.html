@@ -341,9 +341,7 @@ nav .hcart .cartn{margin-left:0}
     <a class="brand" href="#/"><img src="img/logo.png" alt=""><span>旭馳</span></a>
     <a href="#/">首頁</a>
     <a href="#/shop">全部商品</a>
-    <span class="dd">新車資訊<span class="menu"><a href="#/c/新車">SYM 新車</a><a href="#/c/新車">其他品牌</a></span></span>
-    <span class="dd">新車線上分期申辦<span class="menu"><a>分期試算</a><a>線上申辦</a></span></span>
-    <span class="dd">依車型搜尋商品<span class="menu" id="carmenu"></span></span>
+    <span id="navmenus" style="display:contents"></span>
     <span id="navpages" style="display:contents"></span>
     <form class="hsearch" id="hsearch"><input id="hkw" placeholder="搜尋商品、車型" enterkeyhint="search"><button aria-label="搜尋"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button></form>
     <div class="hcw"><a class="hcart" id="hcart" href="#/cart" aria-label="購物車"><svg viewBox="0 0 24 24"><path d="M3 4h2.2l2.2 11h10.4l2-8H6.3"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="16.5" cy="19.5" r="1.4"/></svg><span>購物車</span><span class="cartn"></span></a><div class="mini" id="mini"></div></div>
@@ -380,6 +378,8 @@ function apply(j){
   P=j.products.map(x=>({id:x.id,n:x.name,c:x.cat,s:x.sub,p:Number(x.price)||0,st:x.stock,d:x.desc,hot:x.hot,cars:x.cars||[],vn:x.varName||'規格',vg:x.groupName||'',tr:!!x.track,vs:Array.isArray(x.vars)?x.vars:[],
     img:x.photos&&x.photos.length?x.photos.map(u=>XC.photo(u)):null,cv:[x.cover||'',x.coverEn||'']}));
   CATS=j.cats||[];BANNERS=j.banners||[];SITE=j.site||SITE;
+  // 頁首選單存在說明頁裡一筆隱藏的 __menus（後端不用改）
+  {const k=(SITE.pages||[]).find(p=>p.id==='__menus');if(k){try{SITE.menus=JSON.parse(k.body)}catch(e){}SITE.pages=SITE.pages.filter(p=>p.id!=='__menus')}}
   chrome();
 }
 
@@ -648,15 +648,20 @@ function footer(){
 }
 
 // 頁首選單、手機選單、LINE 泡泡：跟著後台設定畫
+// 頁首選單：後台「網站設定 → 頁首選單」改（SITE.menus）；還沒存過就用這組
+const MENUS_DEF=[{name:'新車資訊',link:'',subs:[{name:'SYM 新車',link:''},{name:'其他品牌',link:''}]},{name:'新車線上分期申辦',link:'',subs:[{name:'分期試算',link:''},{name:'線上申辦',link:''}]},{name:'依車型搜尋商品',link:'',cars:true,subs:[]}];
+const menus=()=>(Array.isArray(SITE.menus)?SITE.menus:MENUS_DEF).map(m=>({name:m.name,link:m.link||'',subs:m.cars?(SITE.cars||[]).map(c=>({name:c,link:'#/q/'+enc(c)})):(m.subs||[])}));
+const ext=h=>/^https?:/.test(h)?' target="_blank" rel="noopener"':'';
+const mlink=(t,h)=>h?`<a href="${esc(h)}"${ext(h)}>${esc(t)}</a>`:`<a>${esc(t)}</a>`;
 function chrome(){
   $('#navpages').innerHTML=SITE.pages.map(p=>`<a href="#/page/${enc(p.id)}">${esc(p.name)}</a>`).join('');
-  $('#carmenu').innerHTML=SITE.cars.map(c=>`<a href="#/q/${enc(c)}">${esc(c)}</a>`).join('');
+  $('#navmenus').innerHTML=menus().map(m=>m.subs.length?`<span class="dd">${m.link?`<a href="${esc(m.link)}"${ext(m.link)} style="font-size:inherit">${esc(m.name)}</a>`:esc(m.name)}<span class="menu">${m.subs.map(u=>mlink(u.name,u.link)).join('')}</span></span>`:mlink(m.name,m.link)).join('');
   $('#chat').href='https://line.me/R/ti/p/'+enc(SITE.line||'');
   footer();
-  const it=(t,h)=>`<a class="it" href="${h}">${esc(t)}</a>`;
-  const ex=(t,subs)=>`<div class="it" data-x>${esc(t)}<i>＋</i></div><div class="sub">${subs.map(([n,h])=>`<a href="${h}">${esc(n)}</a>`).join('')}</div>`;
-  $('#drawer').innerHTML=it('首頁','#/')+it('全部商品','#/shop')+ex('新車資訊',[['SYM 新車','#/'],['其他品牌','#/']])+ex('新車線上分期申辦',[['分期試算','#/'],['線上申辦','#/']])
-    +ex('依車型搜尋商品',SITE.cars.map(c=>[c,'#/q/'+enc(c)]))+SITE.pages.map(p=>it(p.name,'#/page/'+enc(p.id))).join('')
+  const it=(t,h)=>`<a class="it" href="${esc(h)}"${ext(h)}>${esc(t)}</a>`;
+  const ex=(t,subs)=>`<div class="it" data-x>${esc(t)}<i>＋</i></div><div class="sub">${subs.map(([n,h])=>h?`<a href="${esc(h)}"${ext(h)}>${esc(n)}</a>`:`<a>${esc(n)}</a>`).join('')}</div>`;
+  $('#drawer').innerHTML=it('首頁','#/')+it('全部商品','#/shop')+menus().map(m=>m.subs.length?ex(m.name,[...(m.link?[[m.name,m.link]]:[]),...m.subs.map(u=>[u.name,u.link])]):it(m.name,m.link||'#/')).join('')
+    +SITE.pages.map(p=>it(p.name,'#/page/'+enc(p.id))).join('')
     +CATS.map(({name:c,subs:s})=>ex(c,[['全部'+c,'#/c/'+enc(c)],...s.map(x=>[x,`#/c/${enc(c)}/${enc(x)}`])])).join('');
   document.querySelectorAll('#drawer [data-x]').forEach(d=>d.onclick=()=>{const s=d.nextElementSibling;s.classList.toggle('on');d.querySelector('i').textContent=s.classList.contains('on')?'－':'＋'});
 }
