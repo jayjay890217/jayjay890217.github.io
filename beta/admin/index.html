@@ -294,7 +294,9 @@ async function load() {
   let c = null;
   if (!XC.demo) try { c = JSON.parse(localStorage.getItem(CK) || ''); } catch (e) {}
   if (c && c.me && c.products) { D = c; stale = true; show(); }
-  try { D = await call('admin-data'); }
+  // 抓最新資料：偶爾連線會卡住不回，20 秒沒回就重抓，最多 3 次（讀資料重抓不會重複存檔）
+  const once = () => Promise.race([call('admin-data'), new Promise((_, no) => setTimeout(() => no(Object.assign(new Error('連線逾時，請重新整理'), { code: 'TIMEOUT' })), 20000))]);
+  try { for (let i = 0; ; i++) { try { D = await once(); break; } catch (e) { if (e.code !== 'TIMEOUT' || i >= 2) throw e; } } }
   catch (e) { if (e.code !== 'LOGIN') { toast(e.message); if (stale) $('#me').textContent = D.me.name + '（沒連上，重新整理再試）'; } return; }
   stale = false;
   if (!XC.demo) try { localStorage.setItem(CK, JSON.stringify(D)); } catch (e) {}
