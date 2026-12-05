@@ -55,6 +55,8 @@
       const bg = document.createElement('div');
       bg.className = 'hero-bg';
       hero.prepend(bg);
+      // 小螢幕（沒有兩側藝術框）：照片縮小後，兩旁黑邊出現直排大字
+      hero.insertAdjacentHTML('beforeend', '<div class="hero-side l"><b>XUCHI MOTO</b></div><div class="hero-side r"><b>MOTO SERVICE</b></div>');
       pin = document.createElement('div');
       pin.className = 'hero-pin';
       hero.before(pin); pin.append(hero);
@@ -81,6 +83,8 @@
     hero.style.setProperty('--is', sc.toFixed(4));
     hero.style.setProperty('--iy', iy.toFixed(1) + 'px');
     hero.style.setProperty('--ir', (e * 14).toFixed(1) + 'px');
+    hero.style.setProperty('--so', clamp((e - 0.5) / 0.5).toFixed(3));   // 兩旁大字：照片縮到一半後淡入
+    hero.style.setProperty('--sw', ((1 - sc) / 2 * hero.offsetWidth).toFixed(1) + 'px');
     // 標語：照片縮到最小（75%）之後才浮出來，到 100% 完全出現
     const t = ease(clamp((p - 0.75) / 0.25));
     hero.style.setProperty('--ib', (1 - t * 0.45).toFixed(3));
