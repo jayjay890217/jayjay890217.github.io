@@ -15,29 +15,6 @@
   t.innerHTML = '<div class="side-l"><div class="big">XUCHI MOTO</div></div><div class="side-r"><div class="big">MOTO SERVICE</div></div>';
   document.body.appendChild(t);
 
-  // 小螢幕（1500 以下）兩側很窄，大字跟小字同一條：大字排到小字下面，不夠長就縮小（含波浪放大的空間）
-  const bigs = [...t.querySelectorAll('.big')], tags = [...f.querySelectorAll('.tag')];
-  const fit = () => {
-    bigs.forEach(b => { b.style.top = ''; b.style.fontSize = ''; });
-    tags.forEach(g => g.style.visibility = '');
-    if (innerWidth >= 1500 || !getComputedStyle(f).display.includes('block')) return;
-    const hd = document.querySelector('header'), top0 = hd ? Math.max(0, hd.getBoundingClientRect().bottom) : 0;
-    bigs.forEach((b, k) => {
-      const fs = parseFloat(getComputedStyle(b).fontSize), pad = fs * 0.6 + 12;
-      let len = b.getBoundingClientRect().height, lo = tags[k].getBoundingClientRect().bottom + pad;
-      const hi = innerHeight - pad - Math.min(50, innerHeight * 0.08);   // 底下留給「測試版」條／LINE 鈕
-      // 螢幕太矮（例如手機橫拿）放不下小字＋大字：小字先藏起來，大字用整條高度
-      if (hi - lo < len * 0.8) { tags[k].style.visibility = 'hidden'; lo = top0 + pad; }
-      if (len > hi - lo && hi > lo) { b.style.fontSize = (fs * (hi - lo) / len).toFixed(1) + 'px'; len = hi - lo; }
-      const mid = Math.min(Math.max(innerHeight / 2, lo + len / 2), Math.max(lo + len / 2, hi - len / 2));
-      b.style.top = mid.toFixed(0) + 'px';
-    });
-  };
-  addEventListener('resize', fit);
-  new MutationObserver(() => requestAnimationFrame(fit)).observe(document.getElementById('app') || document.body, { childList: true });
-  if (document.fonts) document.fonts.ready.then(fit);
-  setTimeout(fit, 300);
-
   // 文字動畫：滾動時字母一個一個放大，像波浪從上往下推（往上滾就往上推）
   const C = [[0x8a, 0x3a, 0x0c], [0xcd, 0x69, 0x21], [0xf0, 0xa3, 0x5e]];   // 深橘 → 旭馳橘 → 亮橘
   const mix = t => { const k = t < .5 ? 0 : 1, u = t < .5 ? t * 2 : t * 2 - 1;

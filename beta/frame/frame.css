@@ -3,6 +3,8 @@
    不要了就把 index.html 裡 frame/ 那兩行刪掉 */
 .xframe{position:fixed;inset:0;z-index:-1;pointer-events:none;display:none;--fo:var(--o,#cd6921);--gw:calc(50% - 540px)}
 body:has(.home) .xframe{display:block}
+@media(max-width:1499px){body:has(.home) .xframe{display:none}}
+
 /* 直排大字那層放最上面（比頂部選單還上面），只有字、沒有底色 */
 .xframe.xtop{z-index:45}
 .xframe.xtop .side-l,.xframe.xtop .side-r{border:0}
@@ -19,7 +21,7 @@ body:has(.home) .xframe{display:block}
 .xframe .side-r .hex{-webkit-mask:linear-gradient(270deg,#000 0%,transparent 85%);mask:linear-gradient(270deg,#000 0%,transparent 85%)}
 
 /* 直排大字：深橘→亮橘（白底、黑底都看得到）；滾動時字母一個一個放大，像波浪往下推 */
-.xframe .big{position:absolute;top:50%;left:50%;font-family:"Bebas Neue",Impact,Anton,"Arial Black",sans-serif;font-weight:900;
+.xframe .big{position:absolute;top:50%;left:50%;font-family:"Bebas Neue",Impact,"Arial Black",sans-serif;font-weight:900;
   font-size:min(9vw,150px,11vh);line-height:1;letter-spacing:.1em;white-space:nowrap;
   opacity:.95}
 /* 每個字母一格：顏色深橘→亮橘（frame.js 依位置上色），大小跟著滾輪的波浪變（--s） */
@@ -38,24 +40,3 @@ body:has(.home) .xframe{display:block}
 .xframe .tag b{color:var(--fo);font-weight:700}
 .xframe .side-l .tag{left:26px}
 .xframe .side-r .tag{right:26px}
-
-/* 螢幕寬 1500 以下（筆電、平板、手機）：首頁內容兩旁讓出一條邊，一樣放藝術框（跟電腦同一套：直排大字、格子旗、蜂巢、小字） */
-@media(max-width:1499px){
-  body:has(.home){--gm:max(60px,calc(50% - 540px))}
-  body:has(.home) .home{padding:0 var(--gm)}
-  .xframe{--gw:var(--gm)}
-  .xframe .chk{width:8px;background-size:8px 8px}
-  .xframe .side-l .chk{right:0}.xframe .side-r .chk{left:0}
-  .xframe .big{font-size:min(calc((var(--gw) - 8px) * .8),150px,11vh);left:calc(50% - 4px)}
-  .xframe .side-r .big{left:calc(50% + 4px)}
-  .xframe .side-l .tag{left:6px}.xframe .side-r .tag{right:6px}
-}
-@media(max-width:760px){
-  body:has(.home){--gm:34px}
-  .xframe .chk{width:6px;background-size:6px 6px}
-  .xframe .side-l .chk{right:0}.xframe .side-r .chk{left:0}
-  .xframe .big{font-size:calc((var(--gw) - 6px) * .8);left:calc(50% - 3px)}
-  .xframe .side-r .big{left:calc(50% + 3px)}
-  .xframe .tag{font-size:10px;letter-spacing:.2em;top:90px}
-  .xframe .side-l .tag{left:3px}.xframe .side-r .tag{right:3px}
-}
