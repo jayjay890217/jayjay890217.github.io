@@ -1,9 +1,11 @@
-/* 藝術框：首頁左右空白處的裝飾（只在首頁、螢幕寬 1500 以上出現）
+/* 藝術框：首頁左右空白處的裝飾（只在首頁；兩側空白多寬就畫多大，螢幕寬 1180 以上出現）
    元素：蜂巢底紋、上色直排大字、賽車格子旗、競速斜線
    不要了就把 index.html 裡 frame/ 那兩行刪掉 */
-.xframe{position:fixed;inset:0;z-index:-1;pointer-events:none;display:none;--fo:var(--o,#cd6921);--gw:calc(50% - 540px)}
+.xframe{position:fixed;inset:0;z-index:-1;pointer-events:none;display:none;--fo:var(--o,#cd6921);--gw:calc(50vw - 540px);--k:clamp(.35,(50vw - 540px)/420px,1)}
 body:has(.home) .xframe{display:block}
-@media(max-width:1499px){body:has(.home) .xframe{display:none}}
+@media(max-width:1179px){body:has(.home) .xframe{display:none}}
+/* 窄一點的螢幕：小字標籤太擠就不放 */
+@media(max-width:1399px){.xframe .tag{display:none}}
 
 /* 直排大字那層放最上面（比頂部選單還上面），只有字、沒有底色 */
 .xframe.xtop{z-index:45}
@@ -22,7 +24,7 @@ body:has(.home) .xframe{display:block}
 
 /* 直排大字：深橘→亮橘（白底、黑底都看得到）；滾動時字母一個一個放大，像波浪往下推 */
 .xframe .big{position:absolute;top:50%;left:50%;font-family:"Bebas Neue",Impact,"Arial Black",sans-serif;font-weight:900;
-  font-size:min(9vw,150px,11vh);line-height:1;letter-spacing:.1em;white-space:nowrap;
+  font-size:min(150px,11vh,calc((50vw - 540px) * .62));line-height:1;letter-spacing:.1em;white-space:nowrap;
   opacity:.95}
 /* 每個字母一格：顏色深橘→亮橘（frame.js 依位置上色），大小跟著滾輪的波浪變（--s） */
 .xframe .big span{display:inline-block;scale:var(--s,1);will-change:scale}
@@ -30,10 +32,11 @@ body:has(.home) .xframe{display:block}
 .xframe .side-r .big{transform:translate(-50%,-50%) rotate(90deg)}
 
 /* 賽車格子旗：靠內容那側的一條直條 */
-.xframe .chk{position:absolute;top:0;bottom:0;width:16px;
-  background:conic-gradient(#111 25%,#fff 0 50%,#111 0 75%,#fff 0) 0 0/16px 16px;opacity:.85}
-.xframe .side-l .chk{right:14px}
-.xframe .side-r .chk{left:14px}
+/* 格子大小跟著兩側寬度縮（--k：最寬時 1，最窄 0.35）*/
+.xframe .chk{position:absolute;top:0;bottom:0;width:calc(16px * var(--k));
+  background:conic-gradient(#111 25%,#fff 0 50%,#111 0 75%,#fff 0) 0 0/calc(16px * var(--k)) calc(16px * var(--k));opacity:.85}
+.xframe .side-l .chk{right:calc(14px * var(--k))}
+.xframe .side-r .chk{left:calc(14px * var(--k))}
 
 /* 小字標籤 */
 .xframe .tag{position:absolute;top:110px;font-size:11px;letter-spacing:.3em;color:#999;writing-mode:vertical-rl}
