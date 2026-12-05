@@ -429,15 +429,14 @@ const addCart=(id,q,v)=>{v=v||'';const c=cart.find(c=>c.id===id&&(c.v||'')===v);
 // 有規格的商品：最低價＋「起」
 const vkey=v=>(v.g?v.g+'｜':'')+v.name, vlabel=v=>(v.g?v.g+' ':'')+v.name;
 const from=x=>x.vs.length&&x.vs.some(v=>v.price!==x.vs[0].price)?' 起':'';
-// ===== 會員／店家登入（12-05）=====
-// 帳號就是「店家叫貨」(/shop/) 註冊的那批：登入、註冊、Google 登入都直接問叫貨系統，不另外存一份
-// 登入憑證跟 /shop/ 共用（同網域 localStorage xuchi_shop_token），在哪邊登入兩邊都算登入
-// 核准的店家：價格用叫貨系統算好的（店家價／95折／專屬價），照「商品名稱＋規格名稱」對到官網商品；對不到的照售價
-const SHOP_API='https://script.google.com/macros/s/AKfycbwpuWgRT6DTAJ6asuGvv761kvXFvGyUtwbcA34rFTBJgHpTW7kxlqyagcM-IK5y2CCk/exec';
-const TOKK='xuchi_shop_token';
-let ME=null,SHOPCAT=null,DP={};
-try{const c=JSON.parse(localStorage.getItem('xc_site_me')||'null');if(c&&localStorage.getItem(TOKK)){ME=c.me;SHOPCAT=c.cat}}catch(e){}
-let showDP=localStorage.getItem('xuchi_shop_dealer')!=='0';
+// ===== 會員／店家登入（12-05 改版）=====
+// 會員資料全部在官網自己的後端（Apps Script「旭馳官網商品」的「會員」分頁，從店家叫貨搬過來，舊帳密照樣能登入）
+// 核准的店家登入後，後端直接算好每個商品／規格的價格（專屬價 → 店家價／95折）：PR = {商品ID: {規格代號 i（沒規格＝''）: 價格}}
+const SHOP_API='https://script.google.com/macros/s/AKfycbxFWzgYlzLTryEu6sWvrCmdL5w7nNNVLDVJt-tEUTI9RMTLG4vpzmJ2egFJt3MhIL_9aQ/exec';
+const TOKK='xc_site_token';
+let ME=null,PR={};
+try{const c=JSON.parse(localStorage.getItem('xc_site_me')||'null');if(c&&c.me&&localStorage.getItem(TOKK)){ME=c.me;PR=c.prices||{}}}catch(e){}
+let showDP=localStorage.getItem('xc_site_dealer')!=='0';
 async function shopCall(api,body){
   let r,j;
   try{r=await fetch(SHOP_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({api,token:localStorage.getItem(TOKK)||''},body||{}))})}catch(e){throw new Error('網路不穩，請再試一次')}
@@ -447,28 +446,16 @@ async function shopCall(api,body){
 }
 const isDealer=()=>!!(ME&&ME.store);
 const meName=()=>ME?(ME.kind==='店家'&&ME.contact&&ME.contact!==ME.name?ME.contact+'-'+ME.name:ME.contact||ME.name):'';
-// 叫貨系統的商品只留名稱＋規格價格（存在這台裝置，下次打開先用）
-const slimCat=c=>c&&Array.isArray(c.products)?{products:c.products.map(p=>({name:p.name,sub:p.sub||'',vars:(p.vars||[]).map(v=>({name:v.name,price:v.price}))}))}:null;
-function mapDP(){
-  DP={};if(!isDealer()||!SHOPCAT)return;
-  const sp=SHOPCAT.products||[];
-  P.forEach(x=>{
-    const s=sp.find(s=>x.n===(s.name+(s.sub?' '+s.sub:'')).trim())||sp.filter(s=>s.name&&x.n.indexOf(s.name)===0).sort((a,b)=>b.name.length-a.name.length)[0];
-    if(!s)return;
-    const pv=n=>{const m=s.vars.find(v=>v.name===n);return m&&m.price>0?m.price:0};
-    if(x.vs.length)x.vs.forEach(v=>{const p=pv(vlabel(v))||pv(v.name);if(p)DP[x.id+'|'+vkey(v)]=p});
-    else if(s.vars.length===1&&s.vars[0].price>0)DP[x.id+'|']=s.vars[0].price;
-  });
-}
-function setMe(me,cat){
-  ME=me||null;SHOPCAT=ME&&ME.store?slimCat(cat)||SHOPCAT:null;
-  try{if(ME)localStorage.setItem('xc_site_me',JSON.stringify({me:ME,cat:SHOPCAT}));else{localStorage.removeItem('xc_site_me');localStorage.removeItem(TOKK)}}catch(e){}
-  mapDP();acctUI();
+function mapDP(){}
+function setMe(me,prices){
+  ME=me||null;PR=ME&&ME.store?prices||PR||{}:{};
+  try{if(ME)localStorage.setItem('xc_site_me',JSON.stringify({me:ME,prices:PR}));else{localStorage.removeItem('xc_site_me');localStorage.removeItem(TOKK)}}catch(e){}
+  acctUI();
 }
 // 打開網站時在背景確認登入還有效、店家價有沒有變
 async function refreshMe(){
   if(!localStorage.getItem(TOKK)){if(ME)setMe(null);return}
-  try{const j=await shopCall('catalog');const was=JSON.stringify([ME,DP]);setMe(j.store,j);if(was!==JSON.stringify([ME,DP])&&!/^#\/(checkout|login|register)/.test(location.hash))route()}catch(e){}
+  try{const j=await shopCall('me');const was=JSON.stringify([ME,PR]);setMe(j.store,j.prices);if(was!==JSON.stringify([ME,PR])&&!/^#\/(checkout|login|register|profile)/.test(location.hash))route()}catch(e){}
 }
 function acctUI(){
   const a=$('#hacct');if(a){a.href=ME?'#/me':'#/login';a.querySelector('span').textContent=ME?meName():'會員登入'}
@@ -476,7 +463,7 @@ function acctUI(){
   if(P.length)chrome();
 }
 // 價格：核准店家有對到店家價就用店家價（購物車、訂單一律用）；畫面上的店家價可以關掉（給客人看時）
-const dpOf=(x,v)=>isDealer()?(v?DP[x.id+'|'+vkey(v)]:DP[x.id+'|'])||0:0;
+const dpOf=(x,v)=>{if(!isDealer())return 0;const m=PR[x.id]||{},d=v?m[v.i]:m[''],l=v?v.price:x.p;return d>0&&d!==l?d:0};
 const priceOf=(x,v)=>dpOf(x,v)||(v?v.price:x.p);
 const dpMin=x=>{const a=x.vs.length?x.vs.map(v=>dpOf(x,v)).filter(Boolean):[dpOf(x)].filter(Boolean);return a.length?Math.min(...a):0};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',1600)};
@@ -619,7 +606,7 @@ function detail(id){
     if(isOut(v)){toast('這個'+x.vn+'目前缺貨，可 LINE 詢問');return null}return vkey(v)};
   const ph=()=>{const v=curV(),lp=v?nt(v.price):nt(x.p)+from(x),d=showDP?(v?dpOf(x,v):x.vs.length?dpMin(x):dpOf(x)):0;
     $('#pp').innerHTML=d?`<span class="dpt">店家價</span>${nt(d)}${!v&&x.vs.length>1?' 起':''}<span class="lp">售價 ${lp}</span>`:lp};
-  ph();if($('#dtog'))$('#dtog').onchange=e=>{showDP=e.target.checked;localStorage.setItem('xuchi_shop_dealer',showDP?'1':'0');ph()};
+  ph();if($('#dtog'))$('#dtog').onchange=e=>{showDP=e.target.checked;localStorage.setItem('xc_site_dealer',showDP?'1':'0');ph()};
   if(x.vs.length){$('#vr').onchange=()=>{ph();showSt()};if(x.vg)$('#vg').onchange=fillV;fillV()}else showSt();
   $('#add').onclick=()=>{const v=pickV();if(v==null)return;addCart(id,qv(),v);toast('已加入購物車');if(innerWidth>760){miniCart();$('#mini').classList.add('on')}};
   $('#buy').onclick=()=>{const v=pickV();if(v==null)return;addCart(id,qv(),v);location.hash='#/cart'};
@@ -734,25 +721,25 @@ function auth(mode){
       </form>`}
       <div class="msg" id="aMsg"></div></div>
       <div><h3>使用 Google 帳號登入或註冊</h3><div id="gbtn"></div><p class="hint" id="gNote">Google 登入準備中…</p>
-        <p class="hint" style="margin-top:22px">在「店家叫貨」註冊過的帳號可以直接登入，不用重新註冊。</p></div></div></div>`;
+        <p class="hint" style="margin-top:22px">以前在「店家叫貨」註冊過的帳號可以直接登入，不用重新註冊。</p></div></div></div>`;
   document.querySelectorAll('.auth .tabs button').forEach(b=>b.onclick=()=>{gCred='';location.hash=b.dataset.m});
   const msg=t=>{$('#aMsg').textContent=t||''};
   if($('#fLogin'))$('#fLogin').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;b.textContent='登入中…';msg('');
-    try{enter(await shopCall('login',{email:$('#lEmail').value,pass:$('#lPass').value,withCat:1}))}catch(err){msg(err.message);b.disabled=false;b.textContent='登入'}};
+    try{enter(await shopCall('login',{email:$('#lEmail').value,pass:$('#lPass').value}))}catch(err){msg(err.message);b.disabled=false;b.textContent='登入'}};
   if($('#fReg'))$('#fReg').onsubmit=async e=>{e.preventDefault();msg('');
     const f={name:$('#rName').value.trim(),contact:$('#rName').value.trim(),phone:$('#rPhone').value.trim(),addr:''};
     if(!f.name)return msg('請填姓名');
     if(!/^[0-9+\-() #]{8,20}$/.test(f.phone))return msg('請填正確的手機號碼');
     const b=e.target.querySelector('button');
     try{let j;
-      if(isG){b.disabled=true;b.textContent='送出中…';j=await shopCall('google',{credential:gCred,store:f,withCat:1})}
+      if(isG){b.disabled=true;b.textContent='送出中…';j=await shopCall('google',{credential:gCred,store:f})}
       else{if($('#rPass').value.length<6)return msg('密碼至少 6 個字');if($('#rPass').value!==$('#rPass2').value)return msg('兩次輸入的密碼不一樣');
-        b.disabled=true;b.textContent='送出中…';j=await shopCall('register',Object.assign({email:$('#rEmail').value,pass:$('#rPass').value,withCat:1},f))}
+        b.disabled=true;b.textContent='送出中…';j=await shopCall('register',Object.assign({email:$('#rEmail').value,pass:$('#rPass').value},f))}
       gCred='';enter(j)}catch(err){msg(/Google 登入失敗/.test(err.message)?'Google 登入過期了，請重新按 Google 登入':err.message);b.disabled=false;b.textContent='送出註冊'}};
   initGoogle();scrollTo(0,0);
 }
 function enter(j){
-  localStorage.setItem(TOKK,j.token);setMe(j.store,j.cat);
+  localStorage.setItem(TOKK,j.token);setMe(j.store,j.prices);
   toast('登入成功，歡迎 '+meName());
   const back=sessionStorage.getItem('xc_site_back');sessionStorage.removeItem('xc_site_back');
   location.hash=back&&!/login|register/.test(back)?back:'#/';
@@ -770,7 +757,7 @@ async function initGoogle(){
 }
 async function onGoogle(res){
   const n=$('#gNote');if(n)n.textContent='登入中…';
-  try{const j=await shopCall('google',{credential:res.credential,withCat:1});
+  try{const j=await shopCall('google',{credential:res.credential});
     if(j.need==='register'){gCred=res.credential;gInfo=j;if(location.hash==='#/register')auth('reg');else location.hash='#/register';return}
     enter(j)}catch(e){if($('#aMsg'))$('#aMsg').textContent=e.message;if($('#gNote'))$('#gNote').textContent=''}
 }
@@ -780,9 +767,40 @@ function mePage(){
   const row=(k,v)=>v?`<div class="r"><span>${k}</span><div>${v}</div></div>`:'';
   $('#app').innerHTML=`<div class="auth"><h1>我的帳號</h1><div class="acc">
     ${row('身分',kind)}${row(ME.kind==='店家'?'店名':'姓名',esc(ME.name))}${ME.kind==='店家'?row('聯絡人',esc(ME.contact)):''}${row('手機',esc(ME.phone))}${row('Email',esc(ME.email))}
-    <p class="hint" style="margin-top:14px">${ME.store?'商品頁、購物車會用你的店家價；下單一樣經過 LINE 確認。要叫貨也可以到「店家叫貨」。':'合作店家請 LINE 聯絡旭馳，確認後幫你開通店家價。'}</p>
-    <div class="bt">${ME.store?'<a href="/shop/">店家叫貨 ›</a>':''}<a href="/shop/#/profile">修改資料／密碼</a><button id="logout">登出</button></div></div></div>`;
+    <p class="hint" style="margin-top:14px">${ME.store?'商品頁、購物車會用你的店家價。':'合作店家請 LINE 聯絡旭馳，確認後幫你開通店家價。'}</p>
+    <div class="bt"><a href="#/profile">修改資料／密碼</a><button id="logout">登出</button></div></div></div>`;
   $('#logout').onclick=async()=>{const b=$('#logout');b.disabled=true;b.textContent='登出中…';try{await shopCall('logout')}catch(e){}setMe(null);toast('已登出');location.hash='#/'};
+  scrollTo(0,0);
+}
+
+// 修改資料／密碼（12-05：原本在 /shop/，搬過來）
+function profilePage(){
+  if(!ME){location.hash='#/login';return}
+  const st=ME.kind==='店家';
+  $('#app').innerHTML=`<div class="auth"><h1>修改資料／密碼</h1><div class="cols">
+    <div><h3>基本資料</h3><form id="fProf">
+      <input id="pfName" maxlength="80" placeholder="${st?'店名':'姓名'} *" value="${esc(ME.name)}" required>
+      ${st?`<input id="pfContact" maxlength="80" placeholder="聯絡人" value="${esc(ME.contact)}">`:''}
+      <input id="pfPhone" type="tel" maxlength="20" placeholder="手機" value="${esc(ME.phone)}">
+      <input id="pfAddr" maxlength="80" placeholder="地址（宅配用，可不填）" value="${esc(ME.addr)}">
+      <p class="hint">Email（登入帳號）：${esc(ME.email)}</p>
+      <button class="sub" type="submit">儲存資料</button></form><div class="msg" id="pfMsg"></div></div>
+    <div><h3>${ME.hasPass?'改密碼':'設定密碼'}</h3><form id="fPass">
+      ${ME.hasPass?'<input id="pwOld" type="password" placeholder="目前的密碼 *" autocomplete="current-password" required>':'<p class="hint">你是用 Google 登入的；設定密碼後也可以用 Email＋密碼登入。</p>'}
+      <input id="pwNew" type="password" placeholder="新密碼（至少 6 個字）*" autocomplete="new-password" required>
+      <input id="pwNew2" type="password" placeholder="再輸入一次新密碼 *" autocomplete="new-password" required>
+      <button class="sub" type="submit">${ME.hasPass?'改密碼':'設定密碼'}</button></form><div class="msg" id="pwMsg"></div>
+      <p class="hint" style="margin-top:22px"><a href="#/me">‹ 回我的帳號</a></p></div></div></div>`;
+  $('#fProf').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button'),m=t=>$('#pfMsg').textContent=t||'';m('');
+    const f={name:$('#pfName').value.trim(),contact:st?$('#pfContact').value.trim():$('#pfName').value.trim(),phone:$('#pfPhone').value.trim(),addr:$('#pfAddr').value.trim()};
+    if(!f.name)return m(st?'請填店名':'請填姓名');
+    if(f.phone&&!/^[0-9+\-() #]{8,20}$/.test(f.phone))return m('請填正確的手機號碼');
+    b.disabled=true;b.textContent='儲存中…';
+    try{const j=await shopCall('profile',f);setMe(j.store,PR);toast('資料已儲存');location.hash='#/me'}catch(err){m(err.message);b.disabled=false;b.textContent='儲存資料'}};
+  $('#fPass').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button'),m=t=>$('#pwMsg').textContent=t||'';m('');
+    const n=$('#pwNew').value;if(n.length<6)return m('密碼至少 6 個字');if(n!==$('#pwNew2').value)return m('兩次輸入的新密碼不一樣');
+    b.disabled=true;b.textContent='送出中…';
+    try{const j=await shopCall('profile',{pass:n,old:$('#pwOld')?$('#pwOld').value:''});localStorage.setItem(TOKK,j.token);setMe(j.store,PR);toast('密碼已更新');location.hash='#/me'}catch(err){m(err.message);b.disabled=false;b.textContent=ME.hasPass?'改密碼':'設定密碼'}};
   scrollTo(0,0);
 }
 
@@ -856,6 +874,7 @@ function route(){
   if(h==='/done')return done();
   if(h==='/login'||h==='/register'){if(!ME&&!/^#\/(login|register|me)/.test(prev))sessionStorage.setItem('xc_site_back',prev);return auth(h==='/register'?'reg':'login')}
   if(h==='/me')return mePage();
+  if(h==='/profile')return profilePage();
   if(h.startsWith('/c/')){const [c,s]=h.slice(3).split('/');return list({c,s,pg})}
   if(h.startsWith('/q/'))return list({q:h.slice(3),pg});
   if(h.startsWith('/page/'))return page(h.slice(6));
