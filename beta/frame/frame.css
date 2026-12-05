@@ -44,7 +44,11 @@ body:has(.home) .xframe{display:block}
   body:has(.home){--gm:max(60px,calc(50% - 540px))}
   body:has(.home) .home{padding:0 var(--gm)}
   .xframe{--gw:var(--gm)}
-  .xframe .big{font-size:min(calc(var(--gw) * .8),150px,11vh)}
+  .xframe .chk{width:8px;background-size:8px 8px}
+  .xframe .side-l .chk{right:0}.xframe .side-r .chk{left:0}
+  .xframe .big{font-size:min(calc((var(--gw) - 8px) * .8),150px,11vh);left:calc(50% - 4px)}
+  .xframe .side-r .big{left:calc(50% + 4px)}
+  .xframe .side-l .tag{left:6px}.xframe .side-r .tag{right:6px}
 }
 @media(max-width:760px){
   body:has(.home){--gm:34px}
