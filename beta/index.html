@@ -55,6 +55,9 @@ nav .hcart .cartn{margin-left:0}
 #drawer .sub{display:none;padding:4px 0 8px 16px;border-bottom:1px solid #222}
 #drawer .sub.on{display:block}
 #drawer .sub a{display:block;padding:9px 0;color:#ccc;font-size:15px}
+#drawer .sub .it{height:40px;font-size:15px;font-weight:400;color:#ccc;border-bottom:0}
+#drawer .sub .it i{font-size:17px}
+#drawer .sub .sub{border-bottom:0;padding:0 0 6px 14px}
 
 /* 首頁：左邊黑色分類欄 180px＋右邊商品 */
 .wrap{display:flex;align-items:flex-start}
@@ -659,10 +662,11 @@ function chrome(){
   $('#chat').href='https://line.me/R/ti/p/'+enc(SITE.line||'');
   footer();
   const it=(t,h)=>`<a class="it" href="${esc(h)}"${ext(h)}>${esc(t)}</a>`;
-  const ex=(t,subs)=>`<div class="it" data-x>${esc(t)}<i>＋</i></div><div class="sub">${subs.map(([n,h])=>h?`<a href="${esc(h)}"${ext(h)}>${esc(n)}</a>`:`<a>${esc(n)}</a>`).join('')}</div>`;
-  $('#drawer').innerHTML=it('首頁','#/')+it('全部商品','#/shop')+menus().map(m=>m.subs.length?ex(m.name,[...(m.link?[[m.name,m.link]]:[]),...m.subs.map(u=>[u.name,u.link])]):it(m.name,m.link||'#/')).join('')
-    +SITE.pages.map(p=>it(p.name,'#/page/'+enc(p.id))).join('')
-    +CATS.map(({name:c,subs:s})=>ex(c,[['全部'+c,'#/c/'+enc(c)],...s.map(x=>[x,`#/c/${enc(c)}/${enc(x)}`])])).join('');
+  const ex=(t,subs,more='')=>`<div class="it" data-x>${esc(t)}<i>＋</i></div><div class="sub">${subs.map(([n,h])=>h?`<a href="${esc(h)}"${ext(h)}>${esc(n)}</a>`:`<a>${esc(n)}</a>`).join('')}${more}</div>`;
+  // 手機左邊欄＝電腦上排選單；零件分類收在「全部商品」裡面（點開才看到）
+  const cats=CATS.map(({name:c,subs:s})=>s.length?ex(c,[['全部'+c,'#/c/'+enc(c)],...s.map(x=>[x,`#/c/${enc(c)}/${enc(x)}`])]):`<a href="#/c/${enc(c)}">${esc(c)}</a>`).join('');
+  $('#drawer').innerHTML=it('首頁','#/')+ex('全部商品',[['看全部商品','#/shop']],cats)+menus().map(m=>m.subs.length?ex(m.name,[...(m.link?[[m.name,m.link]]:[]),...m.subs.map(u=>[u.name,u.link])]):it(m.name,m.link||'#/')).join('')
+    +SITE.pages.map(p=>it(p.name,'#/page/'+enc(p.id))).join('');
   document.querySelectorAll('#drawer [data-x]').forEach(d=>d.onclick=()=>{const s=d.nextElementSibling;s.classList.toggle('on');d.querySelector('i').textContent=s.classList.contains('on')?'－':'＋'});
 }
 $('#ham').onclick=()=>{const d=$('#drawer');d.classList.toggle('on');$('#ham').textContent=d.classList.contains('on')?'✕':'☰'};
