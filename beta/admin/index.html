@@ -20,15 +20,18 @@ textarea{resize:vertical;line-height:1.7}
 .vgh input{font-weight:700;flex:1}.vgh button{color:#c62828;font-size:13px;white-space:nowrap;padding:0 6px}
 .vrow{display:grid;grid-template-columns:1fr 96px 96px 96px auto 28px;gap:8px;align-items:center;padding:6px 8px}
 .vhd{display:grid;grid-template-columns:1fr 96px 96px 96px auto 28px;gap:8px;padding:0 8px;font-size:12px;color:#888}.vhd span:nth-child(3),.vhd span:nth-child(4){color:#2e6fb0}
-.vrow .vdp,.vrow .vd95{border-color:#b9cfe6}
-.dpbox{background:#f3f8fd;border:1px solid #d6e4f2;border-radius:4px;padding:10px 12px;margin-bottom:18px}.dpbox>b{font-size:13px;color:#2e6fb0;display:block;margin-bottom:8px}.dpbox small{color:#888;font-weight:400;margin-left:6px}
+.vrow .vtp{border-color:#b9cfe6;background:#f7fbff}.vhd .th{color:#2e6fb0}
+.vtog{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#2e6fb0;cursor:pointer;margin:0 0 8px}.vtog input{width:auto;margin:0}
+.tierc{padding:14px 16px;margin-bottom:14px}.tierc h3{font-size:16px;margin-bottom:4px}.trow{display:grid;grid-template-columns:1.2fr 1.3fr 90px 90px 70px 28px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #f0f0f0}.trow.hd{font-size:12px;color:#888;border:0}.trow label{display:flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap}.trow label input{width:auto;margin:0}.trow .tdel{color:#999;font-size:15px}.trow .tn{font-size:12px;color:#888}
+@media(max-width:600px){.trow{grid-template-columns:1fr 1fr 70px 28px}.trow .hide-m{display:none}}
+.dpbox{background:#f3f8fd;border:1px solid #d6e4f2;border-radius:4px;padding:0 12px;margin-bottom:18px}.dpbox>summary{font-size:13px;color:#2e6fb0;font-weight:700;cursor:pointer;padding:10px 0;list-style-position:inside}.dpbox small{color:#888;font-weight:400;margin-left:6px}.dpbox[open]{padding-bottom:12px}.dpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.dpg label{display:block;font-size:13px;margin-bottom:4px}
 .vrow .vo{display:flex;align-items:center;gap:4px;font-size:13px;color:#666;white-space:nowrap}.vrow .vo input{width:auto;margin:0}
 .vrow .vdel{color:#999;font-size:15px}.vadd{color:#cd6921;font-size:13px;font-weight:700;padding:6px 10px 10px}
 .seg{display:flex;border:1px solid #d9d9d9;border-radius:4px;overflow:hidden;height:38px}.seg label{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;font-size:13px;cursor:pointer;white-space:nowrap;border-left:1px solid #d9d9d9}.seg label:first-child{border-left:0}.seg input{width:auto;margin:0}.seg label:has(input:checked){background:#fff3e8;color:#cd6921;font-weight:700}
 #eVars.trk .vrow,#eVars.trk .vhd{grid-template-columns:1fr 80px 80px 80px 1.2fr auto 28px}.vrow .vk{font-size:13px}.vrow .vk.ok{border-color:#2e7d32;color:#2e7d32}
 .kdb{display:inline-block;font-size:12px;color:#2e7d32;border:1px solid #2e7d32;border-radius:3px;padding:0 5px}
 .vact{display:flex;gap:8px;margin:4px 0 8px}.vact .btn{height:32px;padding:0 14px;font-size:13px}
-@media(max-width:600px){.vrow,#eVars.trk .vrow{grid-template-columns:1fr 1fr 1fr auto 24px;gap:6px}.vrow .vn{grid-column:1/-1}.vhd{display:none}#eVars.trk .vrow .vk{grid-column:1/-1;order:9}.vrow .vp::placeholder,.vrow .vdp::placeholder,.vrow .vd95::placeholder{font-size:12px}}
+@media(max-width:600px){.vrow,#eVars.trk .vrow{grid-template-columns:1fr 1fr 1fr auto 24px;gap:6px}.vrow .vn{grid-column:1/-1}.vhd{display:none}#eVars.trk .vrow .vk{grid-column:1/-1;order:9}.vrow .vp::placeholder,.vrow .vtp::placeholder{font-size:12px}}
 /* 叫貨單 */
 .oc{padding:14px 16px;margin-bottom:12px}.oc .oh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.oc .oh b{font-size:16px}.oc .oh .tot{margin-left:auto;color:var(--red);font-weight:700}
 .oc .it{font-size:14px;color:#333;line-height:1.7}.oc .it span{color:#888}.oc .meta{font-size:13px;color:#666;margin-top:6px}.oc .log{font-size:12px;color:#999;white-space:pre-line;margin-top:6px}
@@ -242,6 +245,10 @@ header{background:#000;color:#fff;display:flex;align-items:center;gap:30px;paddi
   <div class="bar"><h2>會員／店家 <small class="mut" id="mCount"></small></h2>
     <input id="mQ" placeholder="搜尋名稱、Email、電話"><select id="mF"><option value="">全部</option><option value="店家">店家</option><option value="會員">會員</option><option value="停用">停用</option></select>
     <button class="btn o" id="mNew">＋ 新增店家</button></div>
+  <div class="card tierc"><h3>店家等級</h3><p class="mut" style="font-size:13px;margin-bottom:8px">每個店家選一個等級。「照售價打折」＝全部商品自動打折，不用每個商品填；「每個商品手填」＝在商品裡填這個等級的價格，沒填就看售價。商品有手填的價格一律優先。</p>
+    <div class="trow hd"><span>名稱</span><span>算法</span><span>折數（%）</span><span class="hide-m">新店家預設</span><span class="hide-m">使用中</span><span></span></div>
+    <div id="tList"></div>
+    <div class="vact" style="margin-top:8px"><button type="button" class="btn g" id="tAdd">＋ 新增等級</button><button type="button" class="btn o" id="tSave">儲存等級</button></div></div>
   <div class="card"><table class="tbl mtbl"><thead><tr><th>名稱</th><th class="hide-m">Email</th><th class="hide-m">電話</th><th>身分</th><th class="hide-m">等級</th><th class="hide-m">最後登入</th><th></th></tr></thead><tbody id="mList"></tbody></table></div>
   <p class="mut" style="margin-top:10px">客人在官網註冊一律是「會員」（看售價）；確認是合作店家後，按編輯把身分改成「店家」，登入就看得到店家價。</p>
 </div>
@@ -269,11 +276,12 @@ header{background:#000;color:#fff;display:flex;align-items:center;gap:30px;paddi
     <div class="f"><label>商品名稱<small>可以把適用車型、關鍵字寫進去，客人比較搜得到</small></label><input id="eName" maxlength="80"></div>
     <div class="row2"><div class="f"><label>分類</label><select id="eCat"></select></div><div class="f"><label>子分類</label><select id="eSub"></select></div></div>
     <div class="row2"><div class="f"><label>價格（元）</label><input id="ePrice" type="number" min="0" inputmode="numeric"></div><div class="f"><label>庫存<small>每件商品自己選</small></label><div class="seg"><label><input type="radio" name="eTrack" value="0">純商品介紹</label><label><input type="radio" name="eTrack" value="1">計算庫存（KEY單）</label></div></div></div>
-    <div class="dpbox" id="eDpW"><b>店家價<small>只有後台核准的「店家」登入後看得到；空白＝店家也看售價</small></b><div class="row2"><div class="f" style="margin:0"><label>店家價（等級「店家價」）</label><input id="eDp" type="number" min="0" inputmode="numeric"></div><div class="f" style="margin:0"><label>95折價（等級「95折」）<small>空白＝售價×0.95</small></label><input id="eD95" type="number" min="0" inputmode="numeric"></div></div></div>
+    <details class="dpbox" id="eDpW"><summary>店家價（老闆填，小編可以跳過）<small id="eDpS"></small></summary><p class="mut" style="font-size:12px;margin-bottom:10px">只有核准的「店家」登入看得到。空白＝照等級自動算（等級在「會員／店家」頁設定）。</p><div class="dpg" id="eDpG"></div></details>
     <div class="f hidden" id="eKidW"><label>KEY單 零件<small>這件商品對應 KEY單 哪個零件；打名稱搜尋（只列 KEY單 有勾「管庫存」的）</small></label><input id="eKid" list="kdl" placeholder="打零件名稱，例如 GP901"><div class="hint" id="eKidH" style="font-size:12px;color:#888;margin-top:4px"></div></div>
     <datalist id="kdl"></datalist>
     <div class="f"><label>規格（選填）<small>尺寸、車型、顏色等價格不一樣時用；可以先分一層（例如品牌），再分第二層（例如車型）</small></label>
       <div class="row2" style="margin-bottom:8px"><input id="eGName" placeholder="第一層（選填），例如：品牌、顏色" maxlength="20"><input id="eVarName" placeholder="第二層，例如：車型、尺寸" maxlength="20"></div>
+      <label class="vtog" id="eVTogW"><input type="checkbox" id="eVTog">顯示店家價欄位<span class="mut" id="eVTogN" style="font-size:12px"></span></label>
       <div id="eVars"></div>
       <div class="vact"><button type="button" class="btn g" id="eVAddG">＋ 新增一組</button><button type="button" class="btn g" id="eVPaste">一次貼上很多行</button></div>
       <div id="ePasteW" class="hidden"><textarea id="ePaste" rows="5"></textarea><div class="vact"><button type="button" class="btn o" id="ePasteOk">加進去</button><button type="button" class="btn g" id="ePasteX">取消</button></div></div>
@@ -339,7 +347,7 @@ function show() {
   $('#me').textContent = D.me.name + (stale ? '（更新中…）' : '');
   view('vMain'); $('#tabMems').classList.toggle('hidden', !D.boss);
   drawProds(); drawCats(); drawSite(); drawBans();   // 說明頁清單（S）要先有，輪播的連結選單才列得出來
-  if (D.boss) drawMems();
+  if (D.boss) { TE = null; drawMems(); }
   drawOrds();
 }
 async function load() {
@@ -426,7 +434,7 @@ function openEd(p) {
   E = p ? JSON.parse(JSON.stringify(p)) : { id: '', name: '', cat: ($('#pCat').value && $('#pCat').value !== '__none') ? $('#pCat').value : (D.cats[0] || {}).name || '', sub: '', price: '', stock: '', photos: [], cover: '', coverEn: '', desc: '', cars: [], hot: false, on: true };
   $('#eT').textContent = p ? '編輯商品' : '新增商品';
   $('#eDel').classList.toggle('hidden', !p);
-  $('#eName').value = E.name; $('#ePrice').value = E.price; $('#eDp').value = E.dp ?? ''; $('#eD95').value = E.d95 ?? '';
+  $('#eName').value = E.name; $('#ePrice').value = E.price; E.tp = tpOf(E); delete E.dp; delete E.d95; drawDp();
   KID = E.kid || ''; $$('input[name=eTrack]').forEach(r => r.checked = r.value === (E.track ? '1' : '0')); $('#eKid').value = kdLabel(KID); kidHint();
   loadVars(); if (E.track) loadKd();
   $('#eDesc').value = E.desc || ''; $('#eCover').value = E.cover || ''; $('#eCoverEn').value = E.coverEn || '';
@@ -457,7 +465,7 @@ function form() {
   return Object.assign({}, E, {
     name: $('#eName').value.trim(), cat: $('#eCat').value, sub: $('#eSub').value,
     price: $('#ePrice').value === '' ? '' : Math.max(0, Math.round(+$('#ePrice').value)),
-    stock: E.stock ?? '', track: track(), kid: KID, dp: numv($('#eDp').value), d95: numv($('#eD95').value),
+    stock: E.stock ?? '', track: track(), kid: KID, tp: dpOut(),
     desc: $('#eDesc').value.trim(), cover: $('#eCover').value.trim(), coverEn: $('#eCoverEn').value.trim(),
     hot: $('#eHot').checked, on: $('#eOn').checked,
     groupName: gOn() ? $('#eGName').value.trim() : '', varName: $('#eVarName').value.trim(), vars: varsOut().ok,
@@ -486,25 +494,28 @@ const gOn = () => !!$('#eGName').value.trim();
 function loadVars() {
   $('#eGName').value = E.groupName || ''; $('#eVarName').value = E.varName || '';
   V = [];
-  (E.vars || []).forEach(v => { const g = v.g || ''; let G = V.find(x => x.g === g); if (!G) V.push(G = { g, rows: [] }); G.rows.push({ i: v.i || '', name: v.name, price: v.price, dp: v.dp ?? '', d95: v.d95 ?? '', out: !!v.out, kid: v.kid || '' }); });
+  (E.vars || []).forEach(v => { const g = v.g || ''; let G = V.find(x => x.g === g); if (!G) V.push(G = { g, rows: [] }); G.rows.push({ i: v.i || '', name: v.name, price: v.price, tp: tpOf(v), out: !!v.out, kid: v.kid || '' }); });
+  $('#eVTog').checked = localStorage.getItem('xc_site_vtp') === '1';
   if (!V.length) V.push({ g: '', rows: [] });
   $('#ePasteW').classList.add('hidden'); drawVars();
 }
 function drawVars() {
   const on = gOn(), n2 = $('#eVarName').value.trim() || '規格', n1 = $('#eGName').value.trim();
   $('#eVAddG').classList.toggle('hidden', !on); $('#eVars').classList.toggle('trk', track());
+  const TS = $('#eVTog').checked ? TL() : [], cols = `1fr 96px ${TS.map(() => '88px ').join('')}${track() ? '1.2fr ' : ''}auto 28px`;
+  const filled = V.reduce((n, G) => n + G.rows.filter(r => Object.keys(r.tp || {}).length).length, 0);
+  $('#eVTogN').textContent = filled ? `（已填 ${filled} 個規格）` : '';
   $('#eVars').innerHTML = V.map((G, gi) => `<div class="vg">
     ${on ? `<div class="vgh"><input class="vgn" data-gi="${gi}" value="${esc(G.g)}" placeholder="${esc(n1)}，例如 SYM"><button type="button" class="vgdel" data-gi="${gi}">刪除這組</button></div>` : ''}
-    ${G.rows.length && gi === 0 ? `<div class="vhd"><span>${esc(n2)}</span><span>售價</span><span>店家價</span><span>95折價</span>${track() ? '<span>KEY單 零件</span>' : ''}<span></span><span></span></div>` : ''}
-    ${G.rows.map((r, ri) => `<div class="vrow" data-gi="${gi}" data-ri="${ri}"><input class="vn" value="${esc(r.name)}" placeholder="${esc(n2)}"><input class="vp" type="number" min="0" inputmode="numeric" value="${r.price === '' || r.price == null ? '' : r.price}" placeholder="售價"><input class="vdp" type="number" min="0" inputmode="numeric" value="${r.dp === '' || r.dp == null ? '' : r.dp}" placeholder="店家價" title="店家價（空白＝店家也看售價）"><input class="vd95" type="number" min="0" inputmode="numeric" value="${r.d95 === '' || r.d95 == null ? '' : r.d95}" placeholder="${r.price ? Math.round(r.price * .95) : '95折價'}" title="95折價（空白＝售價×0.95）">${track() ? `<input class="vk${r.kid ? ' ok' : ''}" list="kdl" value="${esc(kdLabel(r.kid))}" placeholder="KEY單 零件（打名稱搜尋）">` : ''}<label class="vo" ${track() && r.kid ? 'title="綁了 KEY單：庫存在 KEY單 管，前台不顯示數量、照常可下單" style="opacity:.35"' : ''}><input type="checkbox" class="vout" ${r.out && !(track() && r.kid) ? 'checked' : ''} ${track() && r.kid ? 'disabled' : ''}>缺貨</label><button type="button" class="vdel" title="刪除">✕</button></div>`).join('')}
+    ${G.rows.length && gi === 0 ? `<div class="vhd" style="grid-template-columns:${cols}"><span>${esc(n2)}</span><span>售價</span>${TS.map(t => `<span class="th">${esc(t.name)}</span>`).join('')}${track() ? '<span>KEY單 零件</span>' : ''}<span></span><span></span></div>` : ''}
+    ${G.rows.map((r, ri) => `<div class="vrow" style="grid-template-columns:${cols}" data-gi="${gi}" data-ri="${ri}"><input class="vn" value="${esc(r.name)}" placeholder="${esc(n2)}"><input class="vp" type="number" min="0" inputmode="numeric" value="${r.price === '' || r.price == null ? '' : r.price}" placeholder="售價">${TS.map(t => `<input class="vtp" data-t="${t.id}" type="number" min="0" inputmode="numeric" value="${(r.tp || {})[t.id] ?? ''}" placeholder="${autoP(t, r.price, r.tp)}" title="${esc(t.name)}（空白＝${autoW(t)}）">`).join('')}${track() ? `<input class="vk${r.kid ? ' ok' : ''}" list="kdl" value="${esc(kdLabel(r.kid))}" placeholder="KEY單 零件（打名稱搜尋）">` : ''}<label class="vo" ${track() && r.kid ? 'title="綁了 KEY單：庫存在 KEY單 管，前台不顯示數量、照常可下單" style="opacity:.35"' : ''}><input type="checkbox" class="vout" ${r.out && !(track() && r.kid) ? 'checked' : ''} ${track() && r.kid ? 'disabled' : ''}>缺貨</label><button type="button" class="vdel" title="刪除">✕</button></div>`).join('')}
     <button type="button" class="vadd" data-gi="${gi}">＋ 新增${esc(n2)}</button></div>`).join('');
   $('#eVars').querySelectorAll('.vrow').forEach(el => {
     const r = () => V[el.dataset.gi].rows[el.dataset.ri];
     el.querySelector('.vn').oninput = e => { r().name = e.target.value; varHint(); };
     el.querySelector('.vp').oninput = e => { r().price = e.target.value === '' ? '' : Math.max(0, Math.round(+e.target.value)); varHint(); };
     el.querySelector('.vout').onchange = e => { r().out = e.target.checked; varHint(); };
-    el.querySelector('.vdp').oninput = e => { r().dp = numv(e.target.value); };
-    el.querySelector('.vd95').oninput = e => { r().d95 = numv(e.target.value); };
+    el.querySelectorAll('.vtp').forEach(x => x.oninput = e => { const t = r().tp = r().tp || {}, v = numv(e.target.value); if (v === '') delete t[x.dataset.t]; else t[x.dataset.t] = v; });
     const vk = el.querySelector('.vk'); if (vk) vk.onchange = () => { r().kid = kidOf(vk.value); vk.value = kdLabel(r().kid); vk.classList.toggle('ok', !!r().kid); drawVars(); };
     el.querySelector('.vdel').onclick = () => { V[el.dataset.gi].rows.splice(el.dataset.ri, 1); drawVars(); };
   });
@@ -527,14 +538,14 @@ function varsOut() {          // 存檔用：空白列略過
     if (!name && r.price === '') return;
     if (!name || r.price === '' || r.price == null) { bad.push(name || '（沒名稱）'); return; }
     if (on && !String(G.g || '').trim()) { bad.push(name + '（組名沒填）'); return; }
-    out.push(Object.assign(r.i ? { i: r.i } : {}, on ? { g: String(G.g).trim() } : {}, { name, price: +r.price, out: !!r.out && !(track() && r.kid) }, r.kid ? { kid: r.kid } : {}, r.dp !== '' && r.dp != null ? { dp: +r.dp } : {}, r.d95 !== '' && r.d95 != null ? { d95: +r.d95 } : {}));
+    out.push(Object.assign(r.i ? { i: r.i } : {}, on ? { g: String(G.g).trim() } : {}, { name, price: +r.price, out: !!r.out && !(track() && r.kid) }, r.kid ? { kid: r.kid } : {}, r.tp && Object.keys(r.tp).length ? { tp: Object.assign({}, r.tp) } : {}));
   }));
   return { ok: out, bad };
 }
 function varHint() {
   const { ok, bad } = varsOut(), h = $('#eVarHint');
   if (ok.length) $('#ePrice').value = Math.min(...ok.map(v => v.price));
-  $('#ePrice').readOnly = ok.length > 0; $('#eDpW').classList.toggle('hidden', ok.length > 0 || V.some(G => G.rows.length));
+  $('#ePrice').readOnly = ok.length > 0; $('#eDpW').classList.toggle('hidden', ok.length > 0 || V.some(G => G.rows.length)); $('#eVTogW').classList.toggle('hidden', !V.some(G => G.rows.length));
   $('#eKidW').classList.toggle('hidden', !track() || ok.length > 0 || V.some(G => G.rows.length));
   h.style.color = bad.length ? '#c62828' : '#888';
   h.textContent = bad.length ? '這幾個名稱或價格沒填：' + bad.slice(0, 3).join('／') : ok.length ? `共 ${ok.length} 個規格，商品價格自動用最低的 ${Math.min(...ok.map(v => v.price))}，前台顯示「起」` : '';
@@ -627,6 +638,50 @@ $('#oRe').onclick = () => busy($('#oRe'), async () => { await load(); $$('#tabs 
 
 // ---------- 會員／店家（老闆才有） ----------
 let M = null;   // 正在編輯的會員（新增＝{}）
+// ---------- 店家等級 ----------
+// D.tiers＝[{id, name, pct（照售價打幾折，空白＝每個商品手填）, def}]；dp、d95 是最早兩個（舊資料欄位）
+const TL = () => (D.tiers || []).map(t => typeof t === 'string' ? { id: t === '95折' ? 'd95' : 'dp', name: t, pct: t === '95折' ? 95 : '', def: t === '95折' } : t);
+const defTier = () => { const T = TL(); return ((T.find(t => t.def) || T.find(t => t.id === 'd95') || T[0]) || {}).id || ''; };
+const tierName = id => { const t = TL().find(x => x.id === id) || TL().find(x => x.name === id); return t ? t.name : (id || ''); };
+const tpOf = x => { const o = Object.assign({}, x.tp || {}); if (x.dp !== '' && x.dp != null) o.dp = +x.dp; if (x.d95 !== '' && x.d95 != null) o.d95 = +x.d95; return o; };
+const autoW = t => t.pct ? `售價×${t.pct}%` : '售價';
+const autoP = (t, price, tp) => price === '' || price == null ? autoW(t) : t.id === 'dp' && tp && tp.d95 ? tp.d95 : t.pct ? Math.round(price * t.pct / 100) : price;
+function tierPrice(x, id) { const t = TL().find(z => z.id === id) || TL().find(z => z.id === defTier()), tp = tpOf(x); if (!t) return x.price; return tp[t.id] || autoP(t, Number(x.price) || 0, tp); }
+function drawDp() {
+  const T = TL(), tp = E.tp || {};
+  $('#eDpG').innerHTML = T.map(t => `<div><label>${esc(t.name)}</label><input data-t="${esc(t.id)}" type="number" min="0" inputmode="numeric" value="${tp[t.id] ?? ''}" placeholder="空白＝${autoW(t)}"></div>`).join('');
+  const n = T.filter(t => tp[t.id] !== undefined && tp[t.id] !== '').length;
+  $('#eDpS').textContent = n ? `已填 ${n} 個` : '沒填＝照等級自動算';
+  $('#eDpW').open = false;
+  $$('#eDpG input').forEach(i => i.oninput = () => { const k = $$('#eDpG input').filter(x => x.value !== '').length; $('#eDpS').textContent = k ? `已填 ${k} 個` : '沒填＝照等級自動算'; });
+}
+function dpOut() { const o = {}; $$('#eDpG input').forEach(i => { const v = numv(i.value); if (v !== '') o[i.dataset.t] = v; }); return o; }
+$('#eVTog').onchange = () => { localStorage.setItem('xc_site_vtp', $('#eVTog').checked ? '1' : '0'); drawVars(); };
+let TE = null;   // 等級編輯中的暫存
+function drawTiers() {
+  if (!TE) TE = TL().map(t => Object.assign({}, t));
+  const use = id => (D.members || []).filter(m => ROLE(m) === '店家' && (m.tier === id || (!TL().some(t => t.id === m.tier) && id === defTier()))).length;
+  $('#tList').innerHTML = TE.map((t, i) => `<div class="trow" data-i="${i}"><input class="tnm" value="${esc(t.name)}" maxlength="12" placeholder="例如 VIP"><select class="tmd"><option value="p" ${t.pct ? 'selected' : ''}>照售價打折</option><option value="m" ${t.pct ? '' : 'selected'}>每個商品手填</option></select><input class="tpc" type="number" min="1" max="100" step="0.1" value="${t.pct || ''}" placeholder="例如 95" ${t.pct ? '' : 'disabled style="opacity:.3"'}><label class="hide-m"><input type="radio" name="tdef" ${t.def ? 'checked' : ''}>預設</label><span class="tn hide-m">${t.id && TL().some(z => z.id === t.id) ? use(t.id) + ' 家' : '新'}</span><button type="button" class="tdel" title="刪除">✕</button></div>`).join('');
+  $$('#tList .trow').forEach(el => { const t = TE[el.dataset.i];
+    el.querySelector('.tnm').oninput = e => { t.name = e.target.value; };
+    el.querySelector('.tmd').onchange = e => { t.pct = e.target.value === 'p' ? (t.pct || 95) : ''; drawTiers(); };
+    el.querySelector('.tpc').oninput = e => { t.pct = e.target.value === '' ? '' : +e.target.value; };
+    el.querySelector('input[type=radio]').onchange = () => { TE.forEach(z => delete z.def); t.def = true; };
+    el.querySelector('.tdel').onclick = async () => {
+      if (TE.length < 2) return toast('至少要留一個等級');
+      const n = t.id ? use(t.id) : 0;
+      if (n && !(await ask('刪除「' + t.name + '」？', '有 ' + n + ' 家店用這個等級，刪掉後會改用「新店家預設」的等級；商品裡填的這個等級價格也不再使用。', '刪除'))) return;
+      TE.splice(el.dataset.i, 1); drawTiers();
+    };
+  });
+}
+$('#tAdd').onclick = () => { if (!TE) drawTiers(); TE.push({ id: '', name: '', pct: 95 }); drawTiers(); const l = $$('#tList .tnm'); l[l.length - 1].focus(); };
+$('#tSave').onclick = () => busy($('#tSave'), async () => {
+  if (TE.some(t => !String(t.name || '').trim())) return toast('等級名稱要填');
+  if (TE.some(t => t.pct !== '' && t.pct != null && !(t.pct > 0 && t.pct <= 100))) return toast('折數要填 1～100，例如 95＝95折');
+  const j = await call('admin-tiers', { tiers: TE.map(t => ({ id: t.id, name: String(t.name).trim(), pct: t.pct === '' || t.pct == null ? '' : +t.pct, def: !!t.def })) });
+  D.tiers = j.tiers; D.members = j.members; TE = null; drawMems(); toast('等級已儲存');
+});
 const ROLE = m => m.status === '停用' ? '停用' : m.kind;
 function memList() {
   const q = $('#mQ').value.trim().toLowerCase(), f = $('#mF').value;
@@ -635,13 +690,14 @@ function memList() {
 }
 function drawMems() {
   const all = D.members || [];
+  if (!TE) drawTiers();
   $('#mCount').textContent = `共 ${all.length} 個・店家 ${all.filter(m => ROLE(m) === '店家').length}`;
   $('#mList').innerHTML = memList().map(m => `<tr data-id="${esc(m.id)}" class="${m.status === '停用' ? 'off' : ''}">
     <td class="nm" style="cursor:pointer"><b>${esc(m.name)}</b>${m.kind === '店家' && m.contact ? `<small>${esc(m.contact)}</small>` : ''}</td>
     <td class="hide-m">${esc(m.email)}${m.google ? ' <span class="tag">Google</span>' : ''}</td>
     <td class="hide-m">${esc(m.phone)}</td>
     <td><span class="tag ${ROLE(m) === '店家' ? 's' : ROLE(m) === '停用' ? 'x' : ''}">${ROLE(m)}</span></td>
-    <td class="hide-m">${ROLE(m) === '店家' ? esc(m.tier) + (Object.keys(m.custom || {}).length ? `<small>專屬價 ${Object.keys(m.custom).length} 項</small>` : '') : '<span class="mut">—</span>'}</td>
+    <td class="hide-m">${ROLE(m) === '店家' ? esc(tierName(m.tier)) + (Object.keys(m.custom || {}).length ? `<small>專屬價 ${Object.keys(m.custom).length} 項</small>` : '') : '<span class="mut">—</span>'}</td>
     <td class="hide-m mut">${esc(m.last || '')}</td>
     <td class="ops"><button data-e>編輯</button></td></tr>`).join('') || '<tr><td colspan="7" class="empty">沒有符合的會員</td></tr>';
   $$('#mList tr[data-id]').forEach(tr => { const m = D.members.find(x => x.id === tr.dataset.id); tr.querySelector('[data-e]').onclick = () => openMem(m); tr.querySelector('.nm').onclick = () => openMem(m); });
@@ -658,7 +714,7 @@ let CUS = [];
 function drawCus() {
   const O = cusOpts(), tier = $('#mmTier').value;
   $('#mmCus').innerHTML = CUS.map((c, i) => { const x = O.find(o => o.k === c.k);
-    const ref = x ? `售價 ${x.v.price}・${tier === '95折' ? '95折價 ' + (x.v.d95 || Math.round(x.v.price * .95)) : '店家價 ' + (x.v.dp || x.v.d95 || x.v.price)}` : (c.k ? '（這個商品／規格已經不在了）' : '');
+    const ref = x ? `售價 ${x.v.price}・${tierName(tier)} ${tierPrice(x.v, tier)}` : (c.k ? '（這個商品／規格已經不在了）' : '');
     return `<div class="cpr" data-i="${i}"><input class="ck" list="mmPl" value="${esc(x ? x.t : c.k)}" placeholder="打商品名稱或規格搜尋"><input class="cp" type="number" min="0" inputmode="numeric" value="${c.p || ''}" placeholder="專屬價"><button type="button" class="cx" title="拿掉">✕</button>${ref ? `<div class="ref">${esc(ref)}</div>` : ''}</div>`; }).join('');
   $('#mmCus').querySelectorAll('.cpr').forEach(el => { const c = CUS[el.dataset.i];
     el.querySelector('.ck').onchange = e => { const x = O.find(o => o.t === e.target.value.trim()); if (!x) { toast('找不到這個商品，請從清單選'); return; } c.k = x.k; drawCus(); };
@@ -673,8 +729,8 @@ function openMem(m) {
   M = m || {};
   const isNew = !m;
   $('#mmT').textContent = isNew ? '新增店家' : (m.name + '（' + (m.email || '') + '）');
-  $('#mmTier').innerHTML = (D.tiers || ['店家價', '95折']).map(t => `<option>${esc(t)}</option>`).join('');
-  $('#mmRole').value = isNew ? '店家' : ROLE(m); $('#mmTier').value = M.tier || '95折';
+  $('#mmTier').innerHTML = TL().map(t => `<option value="${esc(t.id)}">${esc(t.name)}${t.pct ? '（' + t.pct + '%）' : ''}</option>`).join('');
+  $('#mmRole').value = isNew ? '店家' : ROLE(m); $('#mmTier').value = TL().some(t => t.id === M.tier) ? M.tier : defTier();
   $('#mmName').value = M.name || ''; $('#mmContact').value = M.contact || ''; $('#mmPhone').value = M.phone || ''; $('#mmAddr').value = M.addr || ''; $('#mmNote').value = M.note || '';
   $('#mmEmail').value = ''; $('#mmPass').value = ''; $('#mmPass2').value = '';
   $('#mmNewW').classList.toggle('hidden', !isNew); $('#mmPassW').classList.toggle('hidden', isNew);
