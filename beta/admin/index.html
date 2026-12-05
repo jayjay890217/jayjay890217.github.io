@@ -318,8 +318,9 @@ async function start() {
 }
 function show() {
   $('#me').textContent = D.me.name + (stale ? '（更新中…）' : '');
-  view('vMain'); drawProds(); drawCats(); drawBans(); drawSite();
-  $('#tabMems').classList.toggle('hidden', !D.boss); if (D.boss) drawMems();
+  view('vMain'); $('#tabMems').classList.toggle('hidden', !D.boss);
+  drawProds(); drawCats(); drawSite(); drawBans();   // 說明頁清單（S）要先有，輪播的連結選單才列得出來
+  if (D.boss) drawMems();
 }
 async function load() {
   let c = null;
