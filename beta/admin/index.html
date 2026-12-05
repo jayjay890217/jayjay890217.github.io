@@ -18,20 +18,20 @@ textarea{resize:vertical;line-height:1.7}
 .vg{border:1px solid #e5e5e5;border-radius:4px;margin-bottom:10px;background:#fafafa}
 .vgh{display:flex;gap:8px;align-items:center;padding:8px;border-bottom:1px solid #e5e5e5;background:#f2f2f2}
 .vgh input{font-weight:700;flex:1}.vgh button{color:#c62828;font-size:13px;white-space:nowrap;padding:0 6px}
-.vrow{display:grid;grid-template-columns:1fr 96px 96px 96px auto 28px;gap:8px;align-items:center;padding:6px 8px}
-.vhd{display:grid;grid-template-columns:1fr 96px 96px 96px auto 28px;gap:8px;padding:0 8px;font-size:12px;color:#888}.vhd span:nth-child(3),.vhd span:nth-child(4){color:#2e6fb0}
-.vrow .vtp{border-color:#b9cfe6;background:#f7fbff}.vhd .th{color:#2e6fb0}
+.vrow{display:grid;grid-template-columns:1fr 110px auto 28px;gap:8px;align-items:center;padding:6px 8px}
+.vhd{display:grid;grid-template-columns:1fr 110px auto 28px;gap:8px;padding:0 8px;font-size:12px;color:#888}
+.vtps{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:#f3f8fd;border:1px solid #e1ecf7;border-radius:4px;padding:6px 8px;margin-top:-2px}.vtps label{display:flex;align-items:center;gap:6px;font-size:12px;color:#2e6fb0;white-space:nowrap}.vtps .vtp{width:88px;height:30px;padding:4px 8px;border-color:#b9cfe6}
 .vtog{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#2e6fb0;cursor:pointer;margin:0 0 8px}.vtog input{width:auto;margin:0}
-.tierc{padding:14px 16px;margin-bottom:14px}.tierc h3{font-size:16px;margin-bottom:4px}.trow{display:grid;grid-template-columns:1.2fr 1.3fr 90px 90px 70px 28px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #f0f0f0}.trow.hd{font-size:12px;color:#888;border:0}.trow label{display:flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap}.trow label input{width:auto;margin:0}.trow .tdel{color:#999;font-size:15px}.trow .tn{font-size:12px;color:#888}
+.tierc{padding:14px 16px;margin-bottom:14px}.tierc h3{font-size:16px;margin-bottom:4px}.trow{display:grid;grid-template-columns:1.2fr 1.3fr 90px 90px 70px 28px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #f0f0f0}.trow.thd{font-size:12px;color:#888;border:0}.trow label{display:flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap}.trow label input{width:auto;margin:0}.trow .tdel{color:#999;font-size:15px}.trow .tn{font-size:12px;color:#888}
 @media(max-width:600px){.trow{grid-template-columns:1fr 1fr 70px 28px}.trow .hide-m{display:none}}
 .dpbox{background:#f3f8fd;border:1px solid #d6e4f2;border-radius:4px;padding:0 12px;margin-bottom:18px}.dpbox>summary{font-size:13px;color:#2e6fb0;font-weight:700;cursor:pointer;padding:10px 0;list-style-position:inside}.dpbox small{color:#888;font-weight:400;margin-left:6px}.dpbox[open]{padding-bottom:12px}.dpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.dpg label{display:block;font-size:13px;margin-bottom:4px}
 .vrow .vo{display:flex;align-items:center;gap:4px;font-size:13px;color:#666;white-space:nowrap}.vrow .vo input{width:auto;margin:0}
 .vrow .vdel{color:#999;font-size:15px}.vadd{color:#cd6921;font-size:13px;font-weight:700;padding:6px 10px 10px}
 .seg{display:flex;border:1px solid #d9d9d9;border-radius:4px;overflow:hidden;height:38px}.seg label{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;font-size:13px;cursor:pointer;white-space:nowrap;border-left:1px solid #d9d9d9}.seg label:first-child{border-left:0}.seg input{width:auto;margin:0}.seg label:has(input:checked){background:#fff3e8;color:#cd6921;font-weight:700}
-#eVars.trk .vrow,#eVars.trk .vhd{grid-template-columns:1fr 80px 80px 80px 1.2fr auto 28px}.vrow .vk{font-size:13px}.vrow .vk.ok{border-color:#2e7d32;color:#2e7d32}
+#eVars.trk .vrow,#eVars.trk .vhd{grid-template-columns:1fr 96px 1.2fr auto 28px}.vrow .vk{font-size:13px}.vrow .vk.ok{border-color:#2e7d32;color:#2e7d32}
 .kdb{display:inline-block;font-size:12px;color:#2e7d32;border:1px solid #2e7d32;border-radius:3px;padding:0 5px}
 .vact{display:flex;gap:8px;margin:4px 0 8px}.vact .btn{height:32px;padding:0 14px;font-size:13px}
-@media(max-width:600px){.vrow,#eVars.trk .vrow{grid-template-columns:1fr 1fr 1fr auto 24px;gap:6px}.vrow .vn{grid-column:1/-1}.vhd{display:none}#eVars.trk .vrow .vk{grid-column:1/-1;order:9}.vrow .vp::placeholder,.vrow .vtp::placeholder{font-size:12px}}
+@media(max-width:600px){.vrow,#eVars.trk .vrow{grid-template-columns:1fr auto 24px;gap:6px}.vrow .vn{grid-column:1/-1}.vhd{display:none}#eVars.trk .vrow .vk{grid-column:1/-1;order:9}.vrow .vp::placeholder,.vrow .vtp::placeholder{font-size:12px}}
 /* 叫貨單 */
 .oc{padding:14px 16px;margin-bottom:12px}.oc .oh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.oc .oh b{font-size:16px}.oc .oh .tot{margin-left:auto;color:var(--red);font-weight:700}
 .oc .it{font-size:14px;color:#333;line-height:1.7}.oc .it span{color:#888}.oc .meta{font-size:13px;color:#666;margin-top:6px}.oc .log{font-size:12px;color:#999;white-space:pre-line;margin-top:6px}
@@ -246,7 +246,7 @@ header{background:#000;color:#fff;display:flex;align-items:center;gap:30px;paddi
     <input id="mQ" placeholder="搜尋名稱、Email、電話"><select id="mF"><option value="">全部</option><option value="店家">店家</option><option value="會員">會員</option><option value="停用">停用</option></select>
     <button class="btn o" id="mNew">＋ 新增店家</button></div>
   <div class="card tierc"><h3>店家等級</h3><p class="mut" style="font-size:13px;margin-bottom:8px">每個店家選一個等級。「照售價打折」＝全部商品自動打折，不用每個商品填；「每個商品手填」＝在商品裡填這個等級的價格，沒填就看售價。商品有手填的價格一律優先。</p>
-    <div class="trow hd"><span>名稱</span><span>算法</span><span>折數（%）</span><span class="hide-m">新店家預設</span><span class="hide-m">使用中</span><span></span></div>
+    <div class="trow thd"><span>名稱</span><span>算法</span><span>折數（%）</span><span class="hide-m">新店家預設</span><span class="hide-m">使用中</span><span></span></div>
     <div id="tList"></div>
     <div class="vact" style="margin-top:8px"><button type="button" class="btn g" id="tAdd">＋ 新增等級</button><button type="button" class="btn o" id="tSave">儲存等級</button></div></div>
   <div class="card"><table class="tbl mtbl"><thead><tr><th>名稱</th><th class="hide-m">Email</th><th class="hide-m">電話</th><th>身分</th><th class="hide-m">等級</th><th class="hide-m">最後登入</th><th></th></tr></thead><tbody id="mList"></tbody></table></div>
@@ -502,13 +502,13 @@ function loadVars() {
 function drawVars() {
   const on = gOn(), n2 = $('#eVarName').value.trim() || '規格', n1 = $('#eGName').value.trim();
   $('#eVAddG').classList.toggle('hidden', !on); $('#eVars').classList.toggle('trk', track());
-  const TS = $('#eVTog').checked ? TL() : [], cols = `1fr 96px ${TS.map(() => '88px ').join('')}${track() ? '1.2fr ' : ''}auto 28px`;
+  const TS = $('#eVTog').checked ? TL() : [];
   const filled = V.reduce((n, G) => n + G.rows.filter(r => Object.keys(r.tp || {}).length).length, 0);
   $('#eVTogN').textContent = filled ? `（已填 ${filled} 個規格）` : '';
   $('#eVars').innerHTML = V.map((G, gi) => `<div class="vg">
     ${on ? `<div class="vgh"><input class="vgn" data-gi="${gi}" value="${esc(G.g)}" placeholder="${esc(n1)}，例如 SYM"><button type="button" class="vgdel" data-gi="${gi}">刪除這組</button></div>` : ''}
-    ${G.rows.length && gi === 0 ? `<div class="vhd" style="grid-template-columns:${cols}"><span>${esc(n2)}</span><span>售價</span>${TS.map(t => `<span class="th">${esc(t.name)}</span>`).join('')}${track() ? '<span>KEY單 零件</span>' : ''}<span></span><span></span></div>` : ''}
-    ${G.rows.map((r, ri) => `<div class="vrow" style="grid-template-columns:${cols}" data-gi="${gi}" data-ri="${ri}"><input class="vn" value="${esc(r.name)}" placeholder="${esc(n2)}"><input class="vp" type="number" min="0" inputmode="numeric" value="${r.price === '' || r.price == null ? '' : r.price}" placeholder="售價">${TS.map(t => `<input class="vtp" data-t="${t.id}" type="number" min="0" inputmode="numeric" value="${(r.tp || {})[t.id] ?? ''}" placeholder="${autoP(t, r.price, r.tp)}" title="${esc(t.name)}（空白＝${autoW(t)}）">`).join('')}${track() ? `<input class="vk${r.kid ? ' ok' : ''}" list="kdl" value="${esc(kdLabel(r.kid))}" placeholder="KEY單 零件（打名稱搜尋）">` : ''}<label class="vo" ${track() && r.kid ? 'title="綁了 KEY單：庫存在 KEY單 管，前台不顯示數量、照常可下單" style="opacity:.35"' : ''}><input type="checkbox" class="vout" ${r.out && !(track() && r.kid) ? 'checked' : ''} ${track() && r.kid ? 'disabled' : ''}>缺貨</label><button type="button" class="vdel" title="刪除">✕</button></div>`).join('')}
+    ${G.rows.length && gi === 0 ? `<div class="vhd"><span>${esc(n2)}</span><span>售價</span>${track() ? '<span>KEY單 零件</span>' : ''}<span></span><span></span></div>` : ''}
+    ${G.rows.map((r, ri) => `<div class="vrow" data-gi="${gi}" data-ri="${ri}"><input class="vn" value="${esc(r.name)}" placeholder="${esc(n2)}"><input class="vp" type="number" min="0" inputmode="numeric" value="${r.price === '' || r.price == null ? '' : r.price}" placeholder="售價">${track() ? `<input class="vk${r.kid ? ' ok' : ''}" list="kdl" value="${esc(kdLabel(r.kid))}" placeholder="KEY單 零件（打名稱搜尋）">` : ''}<label class="vo" ${track() && r.kid ? 'title="綁了 KEY單：庫存在 KEY單 管，前台不顯示數量、照常可下單" style="opacity:.35"' : ''}><input type="checkbox" class="vout" ${r.out && !(track() && r.kid) ? 'checked' : ''} ${track() && r.kid ? 'disabled' : ''}>缺貨</label><button type="button" class="vdel" title="刪除">✕</button>${TS.length ? `<div class="vtps">${TS.map(t => `<label>${esc(t.name)}<input class="vtp" data-t="${t.id}" type="number" min="0" inputmode="numeric" value="${(r.tp || {})[t.id] ?? ''}" placeholder="${autoP(t, r.price, r.tp)}" title="空白＝${autoW(t)}"></label>`).join('')}</div>` : ''}</div>`).join('')}
     <button type="button" class="vadd" data-gi="${gi}">＋ 新增${esc(n2)}</button></div>`).join('');
   $('#eVars').querySelectorAll('.vrow').forEach(el => {
     const r = () => V[el.dataset.gi].rows[el.dataset.ri];
