@@ -67,6 +67,11 @@ nav .hcart .cartn{margin-left:0}
 .auth .acc .tag{display:inline-block;white-space:nowrap;font-size:13px;border-radius:3px;padding:0 8px;line-height:22px;background:#eee}
 .auth .acc .tag.st{background:var(--o);color:#000;font-weight:700}
 .auth .acc .bt{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+/* 叫貨紀錄 */
+.ords{max-width:860px;margin:0 auto;padding:40px 16px 90px}.ords h1{font-size:24px;text-align:center;margin-bottom:24px;font-weight:400;color:#5c5c5c}
+.ord{border:1px solid #e5e5e5;padding:16px 18px;margin-bottom:12px}.ord .oh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px;font-size:14px;color:#888}.ord .oh b{color:#000;font-size:16px}.ord .oh .t{margin-left:auto;color:#bf3b3b;font-weight:700;font-size:16px}
+.ord .st{font-size:13px;padding:0 8px;line-height:22px;border-radius:3px;background:#eee;color:#555}.ord .st.n{background:#fff3e8;color:#cd6921}.ord .st.ok{background:#e8f5e9;color:#2e7d32}
+.ord .li{font-size:14px;line-height:1.8}.ord .mt{font-size:13px;color:#888;margin-top:6px}.ord button{margin-top:10px;height:34px;padding:0 18px;border-radius:100px;border:1px solid #bf3b3b;color:#bf3b3b;background:#fff;font:inherit;font-size:13px;cursor:pointer}
 .auth .acc .bt a,.auth .acc .bt button{height:44px;padding:0 26px;border-radius:100px;border:1px solid #000;background:#fff;font:inherit;font-size:15px;display:inline-flex;align-items:center;cursor:pointer}
 @media(max-width:760px){.auth{padding:30px 16px 70px}.auth .cols{grid-template-columns:1fr;gap:34px}.auth .acc{padding:20px 16px}}
 
@@ -434,8 +439,8 @@ const from=x=>x.vs.length&&x.vs.some(v=>v.price!==x.vs[0].price)?' 起':'';
 // 核准的店家登入後，後端直接算好每個商品／規格的價格（專屬價 → 店家價／95折）：PR = {商品ID: {規格代號 i（沒規格＝''）: 價格}}
 const SHOP_API='https://script.google.com/macros/s/AKfycbxFWzgYlzLTryEu6sWvrCmdL5w7nNNVLDVJt-tEUTI9RMTLG4vpzmJ2egFJt3MhIL_9aQ/exec';
 const TOKK='xc_site_token';
-let ME=null,PR={};
-try{const c=JSON.parse(localStorage.getItem('xc_site_me')||'null');if(c&&c.me&&localStorage.getItem(TOKK)){ME=c.me;PR=c.prices||{}}}catch(e){}
+let ME=null,PR={},SSHIP=[];
+try{const c=JSON.parse(localStorage.getItem('xc_site_me')||'null');if(c&&c.me&&localStorage.getItem(TOKK)){ME=c.me;PR=c.prices||{};SSHIP=c.ship||[]}}catch(e){}
 let showDP=localStorage.getItem('xc_site_dealer')!=='0';
 async function shopCall(api,body){
   let r,j;
@@ -447,15 +452,15 @@ async function shopCall(api,body){
 const isDealer=()=>!!(ME&&ME.store);
 const meName=()=>ME?(ME.kind==='店家'&&ME.contact&&ME.contact!==ME.name?ME.contact+'-'+ME.name:ME.contact||ME.name):'';
 function mapDP(){}
-function setMe(me,prices){
-  ME=me||null;PR=ME&&ME.store?prices||PR||{}:{};
-  try{if(ME)localStorage.setItem('xc_site_me',JSON.stringify({me:ME,prices:PR}));else{localStorage.removeItem('xc_site_me');localStorage.removeItem(TOKK)}}catch(e){}
+function setMe(me,prices,ship){
+  ME=me||null;PR=ME&&ME.store?prices||PR||{}:{};SSHIP=ME&&ME.store?ship||SSHIP||[]:[];
+  try{if(ME)localStorage.setItem('xc_site_me',JSON.stringify({me:ME,prices:PR,ship:SSHIP}));else{localStorage.removeItem('xc_site_me');localStorage.removeItem(TOKK);sessionStorage.removeItem('xc_site_orders')}}catch(e){}
   acctUI();
 }
 // 打開網站時在背景確認登入還有效、店家價有沒有變
 async function refreshMe(){
   if(!localStorage.getItem(TOKK)){if(ME)setMe(null);return}
-  try{const j=await shopCall('me');const was=JSON.stringify([ME,PR]);setMe(j.store,j.prices);if(was!==JSON.stringify([ME,PR])&&!/^#\/(checkout|login|register|profile)/.test(location.hash))route()}catch(e){}
+  try{const j=await shopCall('me');const was=JSON.stringify([ME,PR]);setMe(j.store,j.prices,j.ship);if(was!==JSON.stringify([ME,PR])&&!/^#\/(checkout|login|register|profile)/.test(location.hash))route()}catch(e){}
 }
 function acctUI(){
   const a=$('#hacct');if(a){a.href=ME?'#/me':'#/login';a.querySelector('span').textContent=ME?meName():'會員登入'}
@@ -618,6 +623,10 @@ function detail(id){
 const shipList=()=>Array.isArray(SITE.ship)&&SITE.ship.length?SITE.ship:[{name:'到店取貨／安裝',desc:'免運費・到店付款，安裝商品可預約施工時間',fee:'免運費',addr:false},{name:'宅配寄送',desc:'運費另計・店家會用 LINE 告知運費與匯款帳號',fee:'另計',addr:true}];
 const slotList=()=>Array.isArray(SITE.slots)?SITE.slots:['上午 11:00–13:00','下午 13:00–17:00','晚上 17:00–21:00'];
 const curShip=()=>shipList().find(x=>x.name===localStorage.getItem('xc_site_ship'));
+// 核准店家：購物車結帳＝叫貨單（送進官網後台、LINE 通知旭馳），取貨方式用店家的（旭馳送貨／到店自取…）
+const dShip=()=>SSHIP.find(x=>x.id===localStorage.getItem('xc_site_sship'));
+const dFee=(x,sum)=>x&&x.fee&&!(x.freeOver&&sum>=x.freeOver)?x.fee:0;
+const dShipDesc=x=>[x.desc,x.fee?'運費 $'+x.fee+(x.freeOver?'（滿 $'+x.freeOver.toLocaleString()+' 免運）':''):'',x.minAmount?'滿 $'+x.minAmount.toLocaleString()+' 才能選':'',x.minQty?'滿 '+x.minQty+' 件才能選':''].filter(Boolean).join('・');
 const cartRows=()=>cart.map((c,k)=>{const x=P.find(p=>p.id===c.id);if(!x)return null;
   if(!c.v)return x.vs.length?null:{...c,k,x,pr:priceOf(x),dp:!!dpOf(x),nm:x.n};
   const v=x.vs.find(v=>vkey(v)===c.v);return v?{...c,k,x,pr:priceOf(x,v),dp:!!dpOf(x,v),nm:x.n+'（'+vlabel(v)+'）'}:null}).filter(Boolean);
@@ -632,6 +641,7 @@ function miniCart(){
   m.querySelectorAll('.mi button').forEach(b=>b.onclick=e=>{e.stopPropagation();cartDel(+b.dataset.k);miniCart();if(location.hash==='#/cart')cartPage()});
 }
 function cartPage(){
+  if(isDealer()&&SSHIP.length)return dealerCart();
   const rows=cartRows(),sum=cartSum(rows),ship=curShip();
   $('#app').innerHTML=`<div class="cartp">${steps(1)}
     ${rows.length?`<div class="chead"><span></span><span>商品</span><span>數量</span><span>小計</span><span></span></div>`+rows.map(r=>`<div class="crow"><a class="im" href="#/p/${r.id}">${pic(r.x)}</a>
@@ -653,6 +663,7 @@ function cartPage(){
   scrollTo(0,0);
 }
 function checkout(){
+  if(isDealer()&&SSHIP.length)return dealerCheckout();
   const rows=cartRows(),sum=cartSum(rows),ship=curShip();
   if(!rows.length||!ship){location.hash='#/cart';return}
   const v=JSON.parse(localStorage.getItem('xc_site_buyer')||'{}');
@@ -687,11 +698,86 @@ function checkout(){
   scrollTo(0,0);
 }
 function done(){
+  const dno=sessionStorage.getItem('xc_site_lastno');if(dno)return dealerDone(dno);
   const url=sessionStorage.getItem('xc_site_lastorder');
   $('#app').innerHTML=`<div class="cartp">${steps(3)}<div class="done"><div class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <h2>訂單已帶到 LINE</h2><p>請到 LINE 按下「傳送」，店家收到後會盡快回覆確認。<br>如果 LINE 沒有打開，按下面的按鈕再開一次。</p>
     <div class="cact">${url?`<a class="go" href="${esc(url)}" target="_blank" rel="noopener">再開一次 LINE</a>`:''}<a class="back" href="#/shop">繼續逛逛</a></div></div></div>`;
   scrollTo(0,0);
+}
+
+// ===== 店家叫貨（核准店家的購物車／結帳／完成／叫貨紀錄）=====
+function dealerCart(){
+  const rows=cartRows(),sum=cartSum(rows),ship=dShip(),fee=dFee(ship,sum);
+  $('#app').innerHTML=`<div class="cartp">${steps(1)}
+    ${rows.length?`<div class="chead"><span></span><span>商品</span><span>數量</span><span>小計</span><span></span></div>`+rows.map(r=>`<div class="crow"><a class="im" href="#/p/${r.id}">${pic(r.x)}</a>
+      <div class="nm">${esc(r.nm)}<small>${nt(r.pr)}${r.dp?'（店家價）':''}</small></div>
+      <div class="qbox"><button data-d="-1" data-k="${r.k}">−</button><span>${r.q}</span><button data-d="1" data-k="${r.k}">＋</button></div>
+      <div class="sub">${nt(r.pr*r.q)}</div><button class="del" data-k="${r.k}" title="刪除">✕</button></div>`).join('')+`
+      <div class="cbot"><div class="ship"><h3>選擇取貨方式</h3>
+        ${SSHIP.map(x=>`<label><input type="radio" name="ship" value="${esc(x.id)}" ${ship&&ship.id===x.id?'checked':''}><span>${esc(x.name)}${dShipDesc(x)?`<small>${esc(dShipDesc(x))}</small>`:''}</span></label>`).join('')}</div>
+        <div class="sumbox"><h4>叫貨單總計</h4><div class="r"><span>商品總計</span><span>${nt(sum)}</span></div>
+          <div class="r"><span>運費</span><span>${ship?(fee?nt(fee):'免運費'):'未選擇'}</span></div>
+          <div class="r big"><span>合計</span><b>${nt(sum+fee)}</b></div>
+          <div class="nt">以店家價計算（${esc(meName())}）<br>送出後旭馳會收到 LINE 通知、安排出貨</div></div></div>
+      <div class="cfoot"><a class="bk" href="#/shop">‹ 繼續選購</a><a class="go" href="#/checkout" id="tockout">下一步</a></div>`
+    :'<p style="color:#888;font-size:16px;padding:40px 0;text-align:center">購物車是空的</p><div class="cact" style="justify-content:center"><a class="go" href="#/shop">去選商品</a><a class="back" href="#/orders">叫貨紀錄</a></div>'}</div>`;
+  document.querySelectorAll('.qbox button').forEach(b=>b.onclick=()=>{const c=cart[+b.dataset.k];c.q=Math.max(1,c.q+ +b.dataset.d);saveCart();cartPage()});
+  document.querySelectorAll('.del').forEach(b=>b.onclick=()=>{cartDel(+b.dataset.k);cartPage()});
+  document.querySelectorAll('[name=ship]').forEach(r=>r.onchange=()=>{localStorage.setItem('xc_site_sship',r.value);cartPage()});
+  const go=$('#tockout');if(go)go.onclick=e=>{if(!dShip()){e.preventDefault();toast('請先選擇取貨方式')}};
+  scrollTo(0,0);
+}
+function dealerCheckout(){
+  const rows=cartRows(),sum=cartSum(rows),ship=dShip(),fee=dFee(ship,sum);
+  if(!rows.length||!ship){location.hash='#/cart';return}
+  $('#app').innerHTML=`<div class="cartp">${steps(2)}<div class="ckout"><div class="ckf">
+    <section><h3>叫貨店家</h3><div class="sv"><span>${esc(meName())}</span><a href="#/me">我的帳號</a></div><p class="hint" style="margin-top:8px">${esc(ME.phone||'')}${ME.addr?'・'+esc(ME.addr):''}</p></section>
+    <section><h3>取貨方式</h3><div class="sv"><span>${esc(ship.name)}</span><a href="#/cart">變更</a></div>${ship.desc?`<p class="hint" style="margin-top:8px">${esc(ship.desc)}</p>`:''}</section>
+    <section><h3>備註</h3><textarea id="b_note" maxlength="300" placeholder="要給旭馳的話，例如：急件、送到哪裡、哪天要">${esc(sessionStorage.getItem('xc_site_dnote')||'')}</textarea></section>
+    <div class="ckbtn"><a href="#/cart">‹ 返回購物車</a><button id="send">送出叫貨單</button></div><div class="msg" id="dMsg" style="text-align:right;color:#bf3b3b;margin-top:10px"></div></div>
+    <div class="ckside"><h4>商品明細</h4>${rows.map(r=>`<div class="it"><span class="im">${pic(r.x)}</span><span>${esc(r.nm)}</span><span>${r.q}× ${nt(r.pr)}</span></div>`).join('')}
+      <div class="sumbox" style="padding:0;background:none;margin-top:6px"><div class="r"><span>商品總計</span><span>${nt(sum)}</span></div><div class="r"><span>運費</span><span>${fee?nt(fee):'免運費'}</span></div><div class="r big"><span>合計</span><b>${nt(sum+fee)}</b></div></div></div></div></div>`;
+  $('#b_note').oninput=e=>sessionStorage.setItem('xc_site_dnote',e.target.value);
+  // 同一次送出用同一個 nonce：網路斷掉重按不會變兩張單
+  const nonce=sessionStorage.getItem('xc_site_nonce')||(Date.now().toString(36)+Math.random().toString(36).slice(2,8));sessionStorage.setItem('xc_site_nonce',nonce);
+  $('#send').onclick=async()=>{
+    const b=$('#send');b.disabled=true;b.textContent='送出中…';$('#dMsg').textContent='';
+    try{
+      const j=await shopCall('order',{items:rows.map(r=>{const v=r.v?r.x.vs.find(v=>vkey(v)===r.v):null;return{pid:r.id,i:v?v.i||'':'',qty:r.q}}),ship:ship.id,note:$('#b_note').value.trim(),nonce});
+      cart=[];saveCart();sessionStorage.removeItem('xc_site_nonce');sessionStorage.removeItem('xc_site_dnote');
+      sessionStorage.setItem('xc_site_lastno',JSON.stringify({no:j.no,total:j.total,line:j.line}));
+      if(j.orders)sessionStorage.setItem('xc_site_orders',JSON.stringify(j.orders));
+      location.hash='#/done';
+    }catch(err){$('#dMsg').textContent=err.message;b.disabled=false;b.textContent='送出叫貨單'}
+  };
+  scrollTo(0,0);
+}
+function dealerDone(raw){
+  sessionStorage.removeItem('xc_site_lastno');
+  let o={};try{o=JSON.parse(raw)}catch(e){}
+  $('#app').innerHTML=`<div class="cartp">${steps(3)}<div class="done"><div class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2>叫貨單已送出</h2><p>單號 <b>${esc(o.no||'')}</b>・合計 ${nt(o.total)}<br>${o.line?'旭馳已收到 LINE 通知，會盡快安排出貨。':'旭馳後台已收到這張單，會盡快處理。'}</p>
+    <div class="cact"><a class="go" href="#/orders">看叫貨紀錄</a><a class="back" href="#/shop">繼續選購</a></div></div></div>`;
+  scrollTo(0,0);
+}
+async function ordersPage(){
+  if(!ME){location.hash='#/login';return}
+  const draw=list=>{
+    if(!/^#\/orders/.test(location.hash))return;
+    const cls=s=>s==='已出貨'?'ok':s==='送單中'?'n':'';
+    $('#app').innerHTML=`<div class="ords"><h1>叫貨紀錄</h1>${list?list.length?list.map(o=>`<div class="ord" data-no="${esc(o.no)}">
+      <div class="oh"><b>${esc(o.no)}</b><span>${esc(o.time)}</span><span class="st ${cls(o.status)}">${esc(o.status)}</span><span class="t">${nt(o.total)}</span></div>
+      <div class="li">${o.items.map(i=>`・${esc(i.pname)}${i.vname?'｜'+esc(i.vname):''} ×${i.qty}　${nt(i.sub)}`).join('<br>')}</div>
+      <div class="mt">取貨：${esc(o.ship)}${o.fee?'・運費 '+nt(o.fee):''}${o.note?'・備註：'+esc(o.note):''}</div>
+      ${o.status==='送單中'?'<button class="cx">取消這張單</button>':''}</div>`).join(''):'<p style="text-align:center;color:#888;padding:30px 0">還沒有叫貨紀錄</p>':'<p style="text-align:center;color:#888;padding:30px 0">讀取中…</p>'}
+      <p style="text-align:center;margin-top:20px"><a href="#/me" style="color:#888">‹ 回我的帳號</a></p></div>`;
+    document.querySelectorAll('.ord .cx').forEach(b=>b.onclick=async()=>{const no=b.closest('.ord').dataset.no;if(!confirm('取消叫貨單 '+no+'？'))return;b.disabled=true;b.textContent='取消中…';
+      try{const j=await shopCall('cancel',{no});sessionStorage.setItem('xc_site_orders',JSON.stringify(j.orders));draw(j.orders);toast('已取消')}catch(e){toast(e.message);b.disabled=false;b.textContent='取消這張單'}});
+  };
+  let c=null;try{c=JSON.parse(sessionStorage.getItem('xc_site_orders')||'null')}catch(e){}
+  draw(c);scrollTo(0,0);
+  try{const j=await shopCall('history');sessionStorage.setItem('xc_site_orders',JSON.stringify(j.orders));draw(j.orders)}catch(e){if(!c)toast(e.message)}
 }
 
 // ===== 會員登入／註冊（帳號在店家叫貨系統）=====
@@ -739,7 +825,7 @@ function auth(mode){
   initGoogle();scrollTo(0,0);
 }
 function enter(j){
-  localStorage.setItem(TOKK,j.token);setMe(j.store,j.prices);
+  localStorage.setItem(TOKK,j.token);setMe(j.store,j.prices,j.ship);
   toast('登入成功，歡迎 '+meName());
   const back=sessionStorage.getItem('xc_site_back');sessionStorage.removeItem('xc_site_back');
   location.hash=back&&!/login|register/.test(back)?back:'#/';
@@ -767,8 +853,8 @@ function mePage(){
   const row=(k,v)=>v?`<div class="r"><span>${k}</span><div>${v}</div></div>`:'';
   $('#app').innerHTML=`<div class="auth"><h1>我的帳號</h1><div class="acc">
     ${row('身分',kind)}${row(ME.kind==='店家'?'店名':'姓名',esc(ME.name))}${ME.kind==='店家'?row('聯絡人',esc(ME.contact)):''}${row('手機',esc(ME.phone))}${row('Email',esc(ME.email))}
-    <p class="hint" style="margin-top:14px">${ME.store?'商品頁、購物車會用你的店家價。':'合作店家請 LINE 聯絡旭馳，確認後幫你開通店家價。'}</p>
-    <div class="bt"><a href="#/profile">修改資料／密碼</a><button id="logout">登出</button></div></div></div>`;
+    <p class="hint" style="margin-top:14px">${ME.store?'商品頁、購物車會用你的店家價；購物車結帳就是送叫貨單給旭馳。':'合作店家請 LINE 聯絡旭馳，確認後幫你開通店家價。'}</p>
+    <div class="bt">${ME.store?'<a href="#/orders">叫貨紀錄 ›</a>':''}<a href="#/profile">修改資料／密碼</a><button id="logout">登出</button></div></div></div>`;
   $('#logout').onclick=async()=>{const b=$('#logout');b.disabled=true;b.textContent='登出中…';try{await shopCall('logout')}catch(e){}setMe(null);toast('已登出');location.hash='#/'};
   scrollTo(0,0);
 }
@@ -875,6 +961,7 @@ function route(){
   if(h==='/login'||h==='/register'){if(!ME&&!/^#\/(login|register|me)/.test(prev))sessionStorage.setItem('xc_site_back',prev);return auth(h==='/register'?'reg':'login')}
   if(h==='/me')return mePage();
   if(h==='/profile')return profilePage();
+  if(h==='/orders')return ordersPage();
   if(h.startsWith('/c/')){const [c,s]=h.slice(3).split('/');return list({c,s,pg})}
   if(h.startsWith('/q/'))return list({q:h.slice(3),pg});
   if(h.startsWith('/page/'))return page(h.slice(6));

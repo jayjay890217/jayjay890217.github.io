@@ -29,6 +29,11 @@ textarea{resize:vertical;line-height:1.7}
 .kdb{display:inline-block;font-size:12px;color:#2e7d32;border:1px solid #2e7d32;border-radius:3px;padding:0 5px}
 .vact{display:flex;gap:8px;margin:4px 0 8px}.vact .btn{height:32px;padding:0 14px;font-size:13px}
 @media(max-width:600px){.vrow,#eVars.trk .vrow{grid-template-columns:1fr 1fr 1fr auto 24px;gap:6px}.vrow .vn{grid-column:1/-1}.vhd{display:none}#eVars.trk .vrow .vk{grid-column:1/-1;order:9}.vrow .vp::placeholder,.vrow .vdp::placeholder,.vrow .vd95::placeholder{font-size:12px}}
+/* 叫貨單 */
+.oc{padding:14px 16px;margin-bottom:12px}.oc .oh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.oc .oh b{font-size:16px}.oc .oh .tot{margin-left:auto;color:var(--red);font-weight:700}
+.oc .it{font-size:14px;color:#333;line-height:1.7}.oc .it span{color:#888}.oc .meta{font-size:13px;color:#666;margin-top:6px}.oc .log{font-size:12px;color:#999;white-space:pre-line;margin-top:6px}
+.oc .ob{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.oc .ob .btn{height:32px;padding:0 14px;font-size:13px}
+.tag.n{background:#fff3e8;color:#cd6921}.tag.ok{background:#e8f5e9;color:#2e7d32}
 /* 會員 */
 .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:#eee;color:#555;white-space:nowrap}.tag.s{background:#e3f0fb;color:#2e6fb0}.tag.x{background:#fde8e8;color:#bf3b3b}
 #mdMem .box{max-width:620px;max-height:92vh;overflow:auto}#mdMem .f{margin-bottom:12px}#mdMem input,#mdMem select,#mdMem textarea{width:100%}
@@ -165,7 +170,7 @@ header{background:#000;color:#fff;display:flex;align-items:center;gap:30px;paddi
 <div id="vMain" class="hidden">
 <header>
   <div class="lg"><img src="../img/logo.png" alt="">旭馳<small>官網後台</small></div>
-  <div id="tabs"><button data-t="prods" class="on">商品</button><button data-t="cats">分類</button><button data-t="bans">首頁輪播</button><button data-t="site">網站設定</button><button data-t="mems" id="tabMems" class="hidden">會員／店家</button></div>
+  <div id="tabs"><button data-t="prods" class="on">商品</button><button data-t="cats">分類</button><button data-t="bans">首頁輪播</button><button data-t="site">網站設定</button><button data-t="ords">叫貨單<b id="ordN" style="color:var(--o);margin-left:4px"></b></button><button data-t="mems" id="tabMems" class="hidden">會員／店家</button></div>
   <div class="hr"><a href="../" target="_blank">看前台 ↗</a><span id="me"></span><a id="logout">登出</a></div>
 </header>
 
@@ -219,6 +224,19 @@ header{background:#000;color:#fff;display:flex;align-items:center;gap:30px;paddi
   </div>
 </div>
 
+<!-- 叫貨單（店家在官網結帳送出的） -->
+<div class="page hidden" id="t-ords">
+  <div class="bar"><h2>店家叫貨單 <small class="mut" id="oCount"></small></h2>
+    <input id="oQ" placeholder="搜尋單號、店名、商品"><select id="oF"><option value="open">未處理（送單中＋處理中）</option><option value="">全部</option><option>送單中</option><option>處理中</option><option>已出貨</option><option>已取消</option></select>
+    <button class="btn g" id="oRe">重新整理</button></div>
+  <div id="oList"></div>
+  <p class="mut" style="margin-top:10px">按「已出貨」會在 KEY單 開一張出貨工單（業績算「店家叫貨」）、扣綁了 KEY單 的零件庫存，可以勾開發票；改回別的狀態會刪掉那張工單、庫存加回。</p>
+</div>
+<div class="modal" id="mdShip"><div class="box"><h3 id="shT">標成已出貨</h3><p class="mut" id="shP" style="white-space:pre-line;margin-bottom:12px"></p>
+  <label class="ck" id="shInvW"><input type="checkbox" id="shInv">開發票（KEY單 5 分鐘內自動開）</label>
+  <label class="ck"><input type="checkbox" id="shNt" checked>LINE 通知這家店的群組</label>
+  <div style="display:flex;gap:8px;margin-top:8px"><button class="btn g" id="shNo" style="flex:1">取消</button><button class="btn o" id="shYes" style="flex:1">確定</button></div></div></div>
+
 <!-- 會員／店家（只有老闆看得到） -->
 <div class="page hidden" id="t-mems">
   <div class="bar"><h2>會員／店家 <small class="mut" id="mCount"></small></h2>
@@ -235,6 +253,7 @@ header{background:#000;color:#fff;display:flex;align-items:center;gap:30px;paddi
   <div class="row2"><div class="f"><label>電話</label><input id="mmPhone" maxlength="20"></div><div class="f"><label>地址</label><input id="mmAddr" maxlength="80"></div></div>
   <div class="row2" id="mmNewW"><div class="f"><label>Email（登入帳號）</label><input id="mmEmail" type="email"></div><div class="f"><label>密碼<small>至少 6 字；可不填，讓對方用 Google 登入</small></label><input id="mmPass" type="text" autocomplete="off"></div></div>
   <div class="f" id="mmPassW"><label>重設密碼<small>對方忘記密碼時才填；留空不改</small></label><input id="mmPass2" type="text" autocomplete="off" placeholder="新密碼（至少 6 字）"></div>
+  <div class="f"><label>LINE 群組<small>叫貨單、出貨通知傳到這個群組（廠商官方帳號在裡面的群組）；沒選＝傳老闆群組</small></label><select id="mmGroup"></select></div>
   <div class="f"><label>專屬價<small>這家店某個商品要特別的價格才加；比等級價優先</small></label><div id="mmCus"></div><button type="button" class="btn g" id="mmCusAdd" style="height:30px;font-size:13px">＋ 加一個專屬價</button><datalist id="mmPl"></datalist></div>
   <div class="f"><label>備註<small>只有後台看得到</small></label><textarea id="mmNote" rows="2" maxlength="300"></textarea></div>
   <p class="mut" id="mmInfo" style="margin-bottom:12px"></p>
@@ -321,6 +340,7 @@ function show() {
   view('vMain'); $('#tabMems').classList.toggle('hidden', !D.boss);
   drawProds(); drawCats(); drawSite(); drawBans();   // 說明頁清單（S）要先有，輪播的連結選單才列得出來
   if (D.boss) drawMems();
+  drawOrds();
 }
 async function load() {
   let c = null;
@@ -347,7 +367,7 @@ $('#reset').onclick = async () => { if (await ask('還原成範例資料？', '�
 // ---------- 分頁 ----------
 $$('#tabs button').forEach(b => b.onclick = () => {
   $$('#tabs button').forEach(x => x.classList.toggle('on', x === b));
-  ['prods', 'cats', 'bans', 'site', 'mems'].forEach(k => $('#t-' + k).classList.toggle('hidden', k !== b.dataset.t));
+  ['prods', 'cats', 'bans', 'site', 'mems', 'ords'].forEach(k => $('#t-' + k).classList.toggle('hidden', k !== b.dataset.t));
 });
 
 // ---------- 商品清單 ----------
@@ -567,6 +587,44 @@ $('#eDel').onclick = async () => {
   busy($('#eDel'), async () => { D.products = (await call('admin-del-product', { id: E.id })).products; drawProds(); closeEd(true); toast('已刪除'); });
 };
 
+// ---------- 叫貨單 ----------
+const OST = s => s === '已出貨' ? 'ok' : s === '已取消' ? 'x' : s === '送單中' ? 'n' : 's';
+function drawOrds() {
+  const all = D.orders || [], f = $('#oF').value, q = $('#oQ').value.trim().toLowerCase();
+  const open = all.filter(o => o.status === '送單中' || o.status === '處理中').length;
+  $('#ordN').textContent = open || ''; $('#oCount').textContent = `共 ${all.length} 張・未處理 ${open} 張`;
+  const L = all.filter(o => (f === 'open' ? (o.status === '送單中' || o.status === '處理中') : !f || o.status === f)
+    && (!q || [o.no, o.store, ...o.items.map(i => i.pname + ' ' + i.vname)].join(' ').toLowerCase().includes(q)));
+  $('#oList').innerHTML = L.map(o => `<div class="card oc" data-no="${esc(o.no)}">
+    <div class="oh"><b>${esc(o.store)}</b><span class="tag ${OST(o.status)}">${esc(o.status)}</span><span class="mut">${esc(o.no)}・${esc(o.time)}</span><span class="tot">NT$ ${Number(o.total).toLocaleString()}</span></div>
+    <div class="it">${o.items.map(i => `・${esc(i.pname)}${i.vname ? '｜' + esc(i.vname) : ''} ×${i.qty} <span>$${Number(i.price).toLocaleString()}／個・小計 $${Number(i.sub).toLocaleString()}</span>`).join('<br>')}</div>
+    <div class="meta">取貨：${esc(o.ship)}${o.fee ? '・運費 $' + o.fee : ''}${o.note ? '・備註：' + esc(o.note) : ''}${o.kd ? '・<span class="kdb">KEY單 已開出貨單</span>' : ''}${/^失敗/.test(o.line) ? '・<span style="color:var(--red)">LINE 沒傳成功</span>' : ''}</div>
+    ${o.log ? `<div class="log">${esc(o.log)}</div>` : ''}
+    <div class="ob">${(o.status === '送單中' ? ['處理中', '已出貨', '已取消'] : o.status === '處理中' ? ['已出貨', '已取消'] : o.status === '已出貨' ? ['處理中'] : ['送單中'])
+      .map(t => `<button class="btn ${t === '已出貨' ? 'o' : t === '已取消' ? 'r' : 'g'}" data-st="${t}">${o.status === '已出貨' || o.status === '已取消' ? '改回' + t : t}</button>`).join('')}</div></div>`).join('')
+    || '<div class="card empty">沒有符合的叫貨單</div>';
+  $$('#oList .oc').forEach(el => el.querySelectorAll('[data-st]').forEach(b => b.onclick = () => setOrd(D.orders.find(o => o.no === el.dataset.no), b.dataset.st, b)));
+}
+function shipAsk(o, st) {
+  return new Promise(res => {
+    const toShip = st === '已出貨';
+    $('#shT').textContent = toShip ? '標成已出貨？' : st === '已取消' ? '取消這張叫貨單？' : '改成「' + st + '」？';
+    $('#shP').textContent = o.store + '・' + o.no + '・NT$ ' + Number(o.total).toLocaleString() +
+      (toShip && D.kdOn ? '\nKEY單 會開一張出貨工單、扣庫存。' : '') + (o.status === '已出貨' && o.kd ? '\nKEY單 那張出貨工單會刪掉、庫存加回。' : '');
+    $('#shInvW').classList.toggle('hidden', !(toShip && D.kdOn)); $('#shInv').checked = false;
+    $('#shNt').parentNode.classList.toggle('hidden', !(toShip || st === '已取消')); $('#shNt').checked = true;
+    $('#mdShip').classList.add('on');
+    const done = v => { $('#mdShip').classList.remove('on'); res(v); };
+    $('#shYes').onclick = () => done({ invoice: $('#shInv').checked, notify: $('#shNt').checked }); $('#shNo').onclick = () => done(null);
+  });
+}
+async function setOrd(o, st, btn) {
+  const a = await shipAsk(o, st); if (!a) return;
+  busy(btn, async () => { const j = await call('admin-order', { no: o.no, status: st, invoice: a.invoice, notify: a.notify }); D.orders = j.orders; drawOrds(); toast(j.kdMsg || '已改成「' + st + '」'); });
+}
+$('#oF').onchange = drawOrds; $('#oQ').oninput = drawOrds;
+$('#oRe').onclick = () => busy($('#oRe'), async () => { await load(); $$('#tabs button').find(b => b.dataset.t === 'ords').click(); toast('已更新'); });
+
 // ---------- 會員／店家（老闆才有） ----------
 let M = null;   // 正在編輯的會員（新增＝{}）
 const ROLE = m => m.status === '停用' ? '停用' : m.kind;
@@ -623,6 +681,8 @@ function openMem(m) {
   $('#mmInfo').textContent = isNew ? '' : `註冊 ${M.created || '—'}・最後登入 ${M.last || '—'}・${M.google ? 'Google 登入' : ''}${M.google && M.hasPass ? '＋' : ''}${M.hasPass ? '帳號密碼' : ''}`;
   $('#mmPl').innerHTML = cusOpts().map(o => `<option value="${esc(o.t)}">`).join('');
   CUS = Object.keys(M.custom || {}).map(k => ({ k, p: M.custom[k] }));
+  const G = (D.groups || []).slice(); if (M.group && !G.some(g => g.id === M.group)) G.push({ id: M.group, name: M.groupName || M.group });
+  $('#mmGroup').innerHTML = '<option value="">（不指定，傳老闆群組）</option>' + G.map(g => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join(''); $('#mmGroup').value = M.group || '';
   $('#mmRole').onchange(); drawCus();
   $('#mdMem').classList.add('on');
 }
@@ -630,7 +690,8 @@ $('#mmX').onclick = () => $('#mdMem').classList.remove('on');
 $('#mmSave').onclick = () => busy($('#mmSave'), async () => {
   const custom = {}; CUS.forEach(c => { if (c.k && c.p > 0) custom[c.k] = c.p; });
   const b = { role: $('#mmRole').value, tier: $('#mmTier').value, name: $('#mmName').value.trim(), contact: $('#mmContact').value.trim(),
-    phone: $('#mmPhone').value.trim(), addr: $('#mmAddr').value.trim(), note: $('#mmNote').value.trim(), custom };
+    phone: $('#mmPhone').value.trim(), addr: $('#mmAddr').value.trim(), note: $('#mmNote').value.trim(), custom,
+    group: $('#mmGroup').value, groupName: $('#mmGroup').value ? $('#mmGroup').selectedOptions[0].textContent : '' };
   if (!b.name) return toast(b.role === '會員' ? '姓名要填' : '店名要填');
   let j;
   if (!M.id) { b.email = $('#mmEmail').value.trim(); b.pass = $('#mmPass').value; if (!b.email) return toast('Email 要填'); j = await call('admin-member-add', b); }
