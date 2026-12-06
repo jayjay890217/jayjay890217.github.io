@@ -274,6 +274,7 @@ header{background:#000;color:#fff;display:flex;align-items:center;gap:30px;paddi
   <div class="eb">
     <div class="f"><label>照片<small>第一張是封面・可以一次拖好幾張進來・最多 12 張</small></label><div class="phs" id="ePhs"></div><input type="file" id="eFile" accept="image/*" multiple class="hidden"></div>
     <div class="f"><label>商品名稱<small>可以把適用車型、關鍵字寫進去，客人比較搜得到</small></label><input id="eName" maxlength="80"></div>
+    <div class="f"><label>品牌<small>例如 NPS、REVENO；之後前台可以照品牌分類。打過的品牌會出現在選單裡</small></label><input id="eBrand" maxlength="40" list="brandList" placeholder="沒有品牌可以空白"><datalist id="brandList"></datalist></div>
     <div class="row2"><div class="f"><label>分類</label><select id="eCat"></select></div><div class="f"><label>子分類</label><select id="eSub"></select></div></div>
     <div class="row2"><div class="f"><label>價格（元）</label><input id="ePrice" type="number" min="0" inputmode="numeric"></div><div class="f"><label>庫存<small>每件商品自己選</small></label><div class="seg"><label><input type="radio" name="eTrack" value="0">純商品介紹</label><label><input type="radio" name="eTrack" value="1">計算庫存（KEY單）</label></div></div></div>
     <details class="dpbox" id="eDpW"><summary>店家價（老闆填，小編可以跳過）<small id="eDpS"></small></summary><p class="mut" style="font-size:12px;margin-bottom:10px">只有核准的「店家」登入看得到。空白＝照等級自動算（等級在「會員／店家」頁設定）。</p><div class="dpg" id="eDpG"></div></details>
@@ -382,7 +383,7 @@ $$('#tabs button').forEach(b => b.onclick = () => {
 function prodList() {
   const q = $('#pQ').value.trim().toUpperCase(), c = $('#pCat').value;
   return D.products.slice().sort((a, b) => a.sort - b.sort)
-    .filter(p => (!c || (c === '__none' ? !D.cats.some(x => x.name === p.cat) : p.cat === c)) && (!q || (p.name + ' ' + (p.cars || []).join(' ')).toUpperCase().includes(q)));
+    .filter(p => (!c || (c === '__none' ? !D.cats.some(x => x.name === p.cat) : p.cat === c)) && (!q || (p.name + ' ' + (p.brand || '') + ' ' + (p.cars || []).join(' ')).toUpperCase().includes(q)));
 }
 function thumb(p) {
   return p.photos && p.photos[0] ? `<img src="${esc(XC.photo(p.photos[0], 200))}" alt="">`
@@ -397,7 +398,7 @@ function drawProds() {
   $('#pList').innerHTML = L.map(p => `<tr data-id="${p.id}" class="${p.on ? '' : 'off'}" ${canDrag ? 'draggable="true"' : ''}>
     <td class="hd" title="${canDrag ? '拖曳排序' : '清掉搜尋和分類篩選才能拖曳'}">${canDrag ? '≡' : ''}</td>
     <td><div class="th">${thumb(p)}</div></td>
-    <td class="nm"><b>${esc(p.name)}</b><small>${esc(p.cat || '（沒分類）')}${p.sub ? ' › ' + esc(p.sub) : ''}</small></td>
+    <td class="nm"><b>${esc(p.name)}</b><small>${p.brand ? esc(p.brand) + '・' : ''}${esc(p.cat || '（沒分類）')}${p.sub ? ' › ' + esc(p.sub) : ''}</small></td>
     <td class="pr">${money(p.price)}</td>
     <td class="hide-m">${p.track ? '<span class="kdb">KEY單</span>' : '<span class="mut">純介紹</span>'}</td>
     <td class="hide-m"><span class="sw ${p.hot ? 'on' : ''}" data-k="hot"></span></td>
@@ -434,6 +435,7 @@ function openEd(p) {
   E = p ? JSON.parse(JSON.stringify(p)) : { id: '', name: '', cat: ($('#pCat').value && $('#pCat').value !== '__none') ? $('#pCat').value : (D.cats[0] || {}).name || '', sub: '', price: '', stock: '', photos: [], cover: '', coverEn: '', desc: '', cars: [], hot: false, on: true };
   $('#eT').textContent = p ? '編輯商品' : '新增商品';
   $('#eDel').classList.toggle('hidden', !p);
+  $('#eBrand').value = E.brand || ''; $('#brandList').innerHTML = [...new Set(D.products.map(x => x.brand).filter(Boolean))].sort().map(b => `<option value="${esc(b)}">`).join('');
   $('#eName').value = E.name; $('#ePrice').value = E.price; E.tp = tpOf(E); delete E.dp; delete E.d95; drawDp();
   KID = E.kid || ''; $$('input[name=eTrack]').forEach(r => r.checked = r.value === (E.track ? '1' : '0')); $('#eKid').value = kdLabel(KID); kidHint();
   loadVars(); if (E.track) loadKd();
@@ -463,7 +465,7 @@ async function closeEd(force) {
 }
 function form() {
   return Object.assign({}, E, {
-    name: $('#eName').value.trim(), cat: $('#eCat').value, sub: $('#eSub').value,
+    name: $('#eName').value.trim(), brand: $('#eBrand').value.trim(), cat: $('#eCat').value, sub: $('#eSub').value,
     price: $('#ePrice').value === '' ? '' : Math.max(0, Math.round(+$('#ePrice').value)),
     stock: E.stock ?? '', track: track(), kid: KID, tp: dpOut(),
     desc: $('#eDesc').value.trim(), cover: $('#eCover').value.trim(), coverEn: $('#eCoverEn').value.trim(),
